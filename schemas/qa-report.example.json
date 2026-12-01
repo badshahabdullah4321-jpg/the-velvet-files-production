@@ -1,0 +1,22 @@
+{
+  "project": "THE_LAST_VAULT",
+  "season": 1,
+  "episode": 1,
+  "scene_id": "E01-S01",
+  "attempt": 1,
+  "visual": {
+    "status": "REVIEW_REQUIRED",
+    "checks": [],
+    "evidence": [],
+    "notes": "No verified visual QA provider is configured yet."
+  },
+  "audio": {
+    "status": "REVIEW_REQUIRED",
+    "checks": [],
+    "evidence": [],
+    "notes": "No verified audio QA provider is configured yet."
+  },
+  "decision": "BLOCKED",
+  "repair_action": "NONE",
+  "created_at": "REPLACE_WITH_ISO_8601_TIMESTAMP"
+}
