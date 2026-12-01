@@ -63,7 +63,7 @@ export default {
         }
 
         const ageMs = now - Date.parse(heartbeat.last_seen);
-        const fresh = Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= 5 * 60 * 1000;
+        const fresh = Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= 20 * 60 * 1000;
         return {
           ...component,
           status: fresh ? heartbeat.status : "stale",
@@ -74,7 +74,8 @@ export default {
 
       return json({
         monitoring: tokenReady ? "active" : "heartbeat_auth_not_configured",
-        stale_after_seconds: 300,
+        stale_after_seconds: 1200,
+        recommended_heartbeat_interval_seconds: 900,
         components
       });
     }
