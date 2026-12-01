@@ -1,0 +1,58 @@
+{
+  "name": "VISUAL_QA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "visual-qa",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "visual-qa-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "visual-qa-draft-webhook"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const j = $json ?? {};\nconst s = j.visual?.status;\nconst allowed = ['PASS','FAIL','REVIEW_REQUIRED'];\nconst valid = allowed.includes(s);\nconst status = valid ? s : 'REVIEW_REQUIRED';\nreturn { json: { ...j, workflow: 'VISUAL_QA', visual: { ...(j.visual ?? {}), status }, visual_gate: status === 'PASS' ? 'PASS' : 'BLOCKED', note: valid ? 'Provider-supplied result recorded; this workflow does not inspect pixels itself.' : 'No valid visual QA result supplied. A real vision QA provider is required.' } };"
+      },
+      "id": "visual-qa-code",
+      "name": "Validate and Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00000000-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
