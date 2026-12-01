@@ -1,6 +1,13 @@
 name: Validate n8n workflow drafts
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "automation/n8n/workflows/**"
+      - "scripts/validate-n8n-workflows.js"
+      - ".github/workflows/validate-n8n-workflows.yml"
   workflow_dispatch:
 
 permissions:
