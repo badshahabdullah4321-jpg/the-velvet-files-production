@@ -28,5 +28,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run watchdog tests
+      - name: Check live Watchdog endpoints
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://velvet-watchdog.badshahabdullah4321.workers.dev";
+          const [healthResponse, statusResponse] = await Promise.all([
+            fetch(base + "/health", { cache: "no-store" }),
+            fetch(base + "/status", { cache: "no-store" })
+          ]);
+          if (!healthResponse.ok || !statusResponse.ok) {
+            throw new Error(`Watchdog HTTP failure: health=${healthResponse.status}, status=${statusResponse.status}`);
+          }
+          const health = await healthResponse.json();
+          const status = await statusResponse.json();
+          if (health.status !== "online" || health.monitoring !== "ready-for-heartbeats") {
+            throw new Error("Live Watchdog health/configuration check failed");
+          }
+          if (status.monitoring !== "active" || !Array.isArray(status.components) || status.components.length !== 7) {
+            throw new Error("Live Watchdog status/component registry check failed");
+          }
+          console.log("Live Watchdog health: PASS");
+          console.log("Live Watchdog status endpoint: PASS");
+          for (const component of status.components) {
+            console.log(`${component.id}: ${component.status}`);
+          }
+          NODE
+      - name: Run watchdog unit tests
         run: node --experimental-default-type=module --test tests/watchdog.test.mjs
