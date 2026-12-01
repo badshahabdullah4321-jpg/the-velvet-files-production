@@ -107,6 +107,10 @@ export default {
         return json({ error: "invalid_json" }, 400);
       }
 
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        return json({ error: "invalid_payload" }, 400);
+      }
+
       const component = COMPONENTS.find(item => item.id === body.component);
       const allowedStatuses = ["online", "degraded", "offline"];
       if (!component || !allowedStatuses.includes(body.status)) {
