@@ -1,0 +1,15 @@
+{
+  "project": "THE_LAST_VAULT",
+  "season": 1,
+  "episode": 1,
+  "scene_id": "E01-S01",
+  "resolution": "1920x1080",
+  "aspect_ratio": "16:9",
+  "fps": 30,
+  "characters": [],
+  "script_reference": "approved-scene-script-reference",
+  "character_bible_reference": "approved-character-bible-reference",
+  "attempt": 1,
+  "requested_by": "owner-approved-workflow",
+  "notes": "Example only. Replace references with verified project assets before execution."
+}
