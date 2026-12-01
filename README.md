@@ -32,8 +32,8 @@ Private production repository for a planned AI-assisted cinematic series.
 - n8n ↔ GitHub credential: user confirmed repository data is visible in n8n.
 - Cloudflare Watchdog: deployed; live `/health` and `/status` checks pass; monitoring is active.
 - Production workers: all seven components currently report `not_connected`; see [Production readiness](docs/production-readiness-2026-12-02.md).
-- Remote GPU/video worker: not configured.
-- Generation endpoints: intentionally unset until a no-cost, rights-checked worker is selected and tested.
+- Free GPU render runner: GitHub now contains a one-shot Colab notebook using the official Wan 2.1 T2V-1.3B Diffusers model (Apache-2.0). It is configured but **not yet executed or connected**; see [Wan 2.1 GPU render notebook](gpu-worker/Velvet_Files_Wan21_Free_GPU_Render.ipynb).
+- Generation endpoint / active worker: not connected. The notebook requires a real Colab GPU session and a successful generated MP4 before it reports an authenticated heartbeat.
 - Google Drive delivery: not yet verified.
 - YouTube publishing: disabled pending owner approval.
 
