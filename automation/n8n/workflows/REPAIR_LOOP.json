@@ -1,0 +1,58 @@
+{
+  "name": "REPAIR_LOOP",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "repair-loop",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "repair-loop-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "repair-loop-draft-webhook"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const j = $json ?? {};\nconst attempt = Number.isInteger(j.attempt) ? j.attempt : 0;\nconst visual = j.visual?.status;\nconst audio = j.audio?.status;\nconst failed = visual === 'FAIL' || audio === 'FAIL';\nconst passed = visual === 'PASS' && audio === 'PASS';\nlet decision = 'BLOCKED', action = 'NONE', next_attempt = null;\nif (passed && attempt >= 1 && attempt <= 3) decision = 'PASS';\nelse if (failed && attempt >= 1 && attempt < 3) {\n  decision = 'REPAIR_REQUIRED';\n  action = visual === 'FAIL' && audio === 'FAIL' ? 'REPAIR_VISUAL_AND_AUDIO' : visual === 'FAIL' ? 'REPAIR_VISUAL' : 'REPAIR_AUDIO';\n  next_attempt = attempt + 1;\n} else if (failed && attempt === 3) decision = 'QA_FAILED';\nelse if (visual === 'REVIEW_REQUIRED' || audio === 'REVIEW_REQUIRED') decision = 'REVIEW_REQUIRED';\nreturn { json: { ...j, workflow: 'REPAIR_LOOP', repair_gate: { decision, action, next_attempt, automatic_dispatch: false }, note: 'Repair dispatch stays disabled until a real worker endpoint is configured.' } };"
+      },
+      "id": "repair-loop-code",
+      "name": "Validate and Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00000000-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
