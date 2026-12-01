@@ -1,4 +1,4 @@
-name: Validate n8n workflow drafts
+name: Validate production workflow gates
 
 on:
   push:
@@ -6,7 +6,8 @@ on:
       - main
     paths:
       - "automation/n8n/workflows/**"
-      - "scripts/validate-n8n-workflows.js"
+      - "automation/n8n/code/**"
+      - "scripts/**"
       - ".github/workflows/validate-n8n-workflows.yml"
   workflow_dispatch:
 
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate workflow JSON exports
+    name: Validate workflow drafts and safety gates
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,3 +24,5 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate inactive n8n workflow drafts
         run: node scripts/validate-n8n-workflows.js
+      - name: Test production safety gates
+        run: node --test scripts/test-production-gates.js
