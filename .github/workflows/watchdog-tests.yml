@@ -29,6 +29,8 @@ jobs:
         with:
           node-version: "22"
       - name: Check live Watchdog endpoints
+        id: live-check
+        continue-on-error: true
         run: |
           node --input-type=module <<'NODE'
           const base = "https://velvet-watchdog.badshahabdullah4321.workers.dev";
@@ -36,22 +38,26 @@ jobs:
             fetch(base + "/health", { cache: "no-store" }),
             fetch(base + "/status", { cache: "no-store" })
           ]);
+          const healthText = await healthResponse.text();
+          const statusText = await statusResponse.text();
+          console.log("Live /health HTTP", healthResponse.status, healthText);
+          console.log("Live /status HTTP", statusResponse.status, statusText);
           if (!healthResponse.ok || !statusResponse.ok) {
-            throw new Error(`Watchdog HTTP failure: health=${healthResponse.status}, status=${statusResponse.status}`);
+            throw new Error("Live Watchdog endpoint check failed; inspect response bodies above.");
           }
-          const health = await healthResponse.json();
-          const status = await statusResponse.json();
+          const health = JSON.parse(healthText);
+          const status = JSON.parse(statusText);
           if (health.status !== "online" || health.monitoring !== "ready-for-heartbeats") {
             throw new Error("Live Watchdog health/configuration check failed");
           }
           if (status.monitoring !== "active" || !Array.isArray(status.components) || status.components.length !== 7) {
             throw new Error("Live Watchdog status/component registry check failed");
           }
-          console.log("Live Watchdog health: PASS");
-          console.log("Live Watchdog status endpoint: PASS");
-          for (const component of status.components) {
-            console.log(`${component.id}: ${component.status}`);
-          }
+          console.log("Live Watchdog integration: PASS");
           NODE
       - name: Run watchdog unit tests
+        if: always()
         run: node --experimental-default-type=module --test tests/watchdog.test.mjs
+      - name: Fail job if live Watchdog integration failed
+        if: steps.live-check.outcome == 'failure'
+        run: exit 1
