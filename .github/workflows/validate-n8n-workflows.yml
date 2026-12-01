@@ -1,0 +1,18 @@
+name: Validate n8n workflow drafts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate workflow JSON exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate inactive n8n workflow drafts
+        run: node scripts/validate-n8n-workflows.js
