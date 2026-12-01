@@ -1,0 +1,58 @@
+{
+  "name": "FINAL_MASTER_QA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "final-master-qa",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "final-master-qa-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "final-master-qa-draft-webhook"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const j = $json ?? {};\nconst scenes = Array.isArray(j.scenes) ? j.scenes : [];\nconst errors = [];\nif (!scenes.length) errors.push('No scene QA records supplied');\nfor (const [i,s] of scenes.entries()) {\n  if (s.visual?.status !== 'PASS') errors.push('Scene ' + (s.scene_id ?? i+1) + ' visual QA not PASS');\n  if (s.audio?.status !== 'PASS') errors.push('Scene ' + (s.scene_id ?? i+1) + ' audio QA not PASS');\n}\nif (j.resolution !== '1920x1080') errors.push('Final resolution must be 1920x1080');\nif (j.aspect_ratio !== '16:9') errors.push('Final aspect ratio must be 16:9');\nif (typeof j.runtime_minutes !== 'number' || j.runtime_minutes < 15 || j.runtime_minutes > 20) errors.push('Runtime must be 15..20 minutes');\nconst passed = errors.length === 0;\nreturn { json: { ...j, workflow: 'FINAL_MASTER_QA', final_status: passed ? 'QA_PASS_PENDING_OWNER_REVIEW' : 'BLOCKED', youtube_publish_allowed: false, teaser_allowed: passed && j.season_episode_count === 8, errors, note: 'QA pass never authorizes publishing. Owner review and explicit approval are mandatory.' } };"
+      },
+      "id": "final-master-qa-code",
+      "name": "Validate and Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00000000-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
