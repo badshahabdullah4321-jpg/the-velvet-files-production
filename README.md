@@ -30,6 +30,8 @@ Private production repository for a planned AI-assisted cinematic series.
 ## Current implementation status
 - Repository is private.
 - n8n ↔ GitHub credential: user confirmed repository data is visible in n8n.
+- Cloudflare Watchdog: deployed; live `/health` and `/status` checks pass; monitoring is active.
+- Production workers: all seven components currently report `not_connected`; see [Production readiness](docs/production-readiness-2026-12-02.md).
 - Remote GPU/video worker: not configured.
 - Generation endpoints: intentionally unset until a no-cost, rights-checked worker is selected and tested.
 - Google Drive delivery: not yet verified.
