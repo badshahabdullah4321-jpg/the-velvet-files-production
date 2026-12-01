@@ -28,20 +28,20 @@ It proves the deployed Watchdog can read its KV binding, authenticate heartbeat 
 
 ## Production blockers
 
-1. **Video worker:** no verified free GPU worker with a compatible video model is installed and running. Do not start paid compute or request a payment method.
-2. **Generation engine:** model/runtime, VRAM suitability, throughput, output quality, and commercial-use rights still need evidence before a production job is accepted.
+1. **Video worker:** a one-shot Colab notebook is now committed at `gpu-worker/Velvet_Files_Wan21_Free_GPU_Render.ipynb`. It checks CUDA, loads Wan 2.1 T2V-1.3B through Diffusers, renders a short 832×480 test MP4, validates it with ffprobe, and only then may send a real heartbeat. It is not yet executed; therefore the worker remains NOT_CONNECTED. Colab Free is temporary and GPU availability is not guaranteed. Do not use it as an always-on/distributed worker.
+2. **Generation engine:** the code path and official Apache-2.0 model selection are configured, but model load, actual render, VRAM/throughput, output quality, and end-to-end heartbeat have not yet been verified on the user's live GPU session. 1080p upscale and commercial production quality remain unapproved.
 3. **QA providers:** visual and audio evaluators are not configured. Missing or uncertain QA evidence remains a blocker.
 4. **Review storage:** Google Drive connection and read-back test are not verified.
 5. **Publishing:** remains disabled until the owner reviews the completed season and explicitly approves release.
 
 ## Acceptance sequence
 
-1. Connect a real no-cost GPU worker and pass CUDA + model-load preflight.
-2. Generate one short, non-release test shot; retain prompt, seed/settings, model version, output, and logs.
-3. Verify output quality, rights, watermark status, and resource use before scaling.
-4. Connect visual and audio QA; prove evidence-backed decisions and the three-attempt repair ceiling.
-5. Connect review storage and prove upload/read-back.
-6. Only then consider a controlled pilot scene. Do not start all episodes or claim season readiness before the pilot passes.
+1. Open and execute the committed Wan 2.1 Colab notebook on a real free GPU session; pass CUDA and model-load preflight.
+2. Generate the short test MP4 and verify it exists, is playable, and has the expected metadata.
+3. Confirm the authenticated Watchdog heartbeat arrives from that successful render; only then mark GPU worker connected.
+4. Verify visual quality, rights, watermark status, speed, and resource use before scaling; test 1080p finishing separately.
+5. Connect visual/audio QA and prove evidence-backed decisions plus the three-attempt repair ceiling.
+6. Connect review storage and prove upload/read-back. Only then consider a controlled pilot scene.
 
 ## Non-negotiable release controls
 
