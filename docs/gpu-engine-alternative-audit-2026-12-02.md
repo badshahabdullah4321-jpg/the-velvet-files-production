@@ -4,7 +4,9 @@
 
 Do not retry Wan 2.1 in the current Colab workflow. The user reports repeated system-RAM exhaustion, and the current notebook has not passed a real render.
 
-The next candidate to investigate is **Lightricks LTX-Video 2B distilled (0.9.8)**, preferably the official FP8 variant only after its exact files and loading path are verified. Lightricks describes the 2B distilled model as its smaller model intended for light VRAM usage. This is a candidate, not a proven Colab-compatible worker.
+Lightricks now recommends **LTX-2.5** for new projects and marks LTX-Video v0.9.x as legacy/no longer actively developed. However, official LTX-2.5 minimum requirements are 32GB+ GPU VRAM, 32GB system RAM, and 100GB free storage. That is not a realistic fit for a typical free Colab T4 session, so LTX-2.5 is NOT a free-Colab candidate.
+
+The older **LTX-Video 2B distilled FP8 (0.9.8)** remains only a research candidate. Its transformer file is 4.46GB, but it also requires text encoder/VAE components and generation memory. The official README calls it light-VRAM relative to larger models, not Colab-safe. No render has been proven.
 
 ## Evidence
 
@@ -42,3 +44,13 @@ This is not legal advice. Before monetized publishing, retain the exact model-ve
 ## Current status
 
 LTX 2B is **RESEARCH_CANDIDATE — NOT TESTED**. GPU worker remains **NOT_CONNECTED**. No production render has been claimed.
+
+
+## New findings — 2026-12-02
+
+- Official LTX-Video repository states LTX-2.5 supersedes v0.9.x and that v0.9.x is no longer actively developed.
+- Official LTX-2.5 system requirements: minimum 32GB+ NVIDIA VRAM, 32GB system RAM, 100GB free storage, CUDA 12.7+; recommended A100 80GB/H100. This excludes ordinary free Colab T4 environments.
+- LTX-Video 2B distilled FP8 transformer file is 4.46GB, but this is not the complete pipeline footprint. The official FP8 config references a PixArt text encoder and a spatial upscaler; optional prompt-enhancer components also exist in the config. Do not assume the transformer file size is total RAM/VRAM usage.
+- A separate no-download diagnostic notebook has been added: `gpu-worker/Velvet_Files_GPU_Resource_Preflight_No_Download.ipynb`. It only reports RAM, VRAM, and free disk; it does not install packages, download weights, generate a clip, or send a heartbeat.
+- Project safety gates in that notebook (not vendor requirements): >=12 GiB VRAM, >=16 GiB available system RAM, and >=20 GiB free disk. Failure means STOP before model download. Passing is not a guarantee of successful inference.
+- Current decision: do not build/run a model-loading notebook until the hardware report passes. If it fails, stop and investigate a genuinely different free compute option; do not loop through the same Colab crash.
