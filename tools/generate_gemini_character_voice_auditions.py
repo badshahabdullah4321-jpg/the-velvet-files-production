@@ -4,7 +4,7 @@ Requires GEMINI_API_KEY. Uses text-only voice design; no real-person cloning.
 Outputs are auditions, never auto-approved final voices.
 """
 from pathlib import Path
-import base64, csv, hashlib, json, os, re, time
+import base64, csv, hashlib, json, os, re, time, wave
 from google import genai
 
 MODEL = "gemini-3.8-flash-tts"
@@ -36,10 +36,19 @@ def write_audio(path, payload):
     if not data:
         raise RuntimeError(f"No audio data returned for {path.name}")
     raw = base64.b64decode(data)
-    if not raw.startswith(b"RIFF"):
-        raise RuntimeError(f"Expected WAV/RIFF audio for {path.name}; got {getattr(payload,'mime_type',None)}")
-    path.write_bytes(raw)
-    return raw
+    mime = (getattr(payload, "mime_type", None) or "").lower()
+    if raw.startswith(b"RIFF"):
+        path.write_bytes(raw)
+    elif mime.startswith("audio/l16"):
+        # Gemini may return headerless 16-bit PCM at 24 kHz, mono.
+        with wave.open(str(path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(24000)
+            wf.writeframes(raw)
+    else:
+        raise RuntimeError("Unsupported audio payload for " + path.name + ": " + (mime or "unknown MIME type"))
+    return path.read_bytes()
 
 def main():
     key = os.environ.get("GEMINI_API_KEY")
