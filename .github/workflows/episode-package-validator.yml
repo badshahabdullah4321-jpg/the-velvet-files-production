@@ -5,10 +5,12 @@ on:
     paths:
       - "tools/validate_episode_package.py"
       - "tools/create_episode_package.py"
+      - "tools/inspect_episode_media.py"
       - "schemas/episode.schema.json"
       - "templates/episode-package/**"
       - "tests/test_episode_package_validator.py"
       - "tests/test_create_episode_package.py"
+      - "tests/test_inspect_episode_media.py"
       - ".github/workflows/episode-package-validator.yml"
   pull_request:
     paths:
