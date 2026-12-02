@@ -122,3 +122,14 @@ The Cloudflare account connector is now authenticated and the Watchdog Worker `v
 - The workflow now has a built-in fallback for the public health URL and the known account ID. Actual automatic redeploy after a future outage still requires the repository Actions secret `CLOUDFLARE_API_TOKEN` with Workers Scripts write permission. Never put this token in chat. The health URL and account ID no longer need to be manually configured as secrets.
 
 This supersedes the earlier KV-missing / pending-configuration status above. The Cloudflare Watchdog itself is now ready; production component heartbeats and the API-token-backed automatic redeploy remain incomplete.
+
+
+## Cloudflare recovery implementation — 2026-12-02 (latest)
+
+- Fixed the source-of-truth deployment config: `watchdog/wrangler.jsonc` now explicitly declares the existing KV namespace as `WATCHDOG_KV`. This prevents a future Wrangler deploy from silently dropping the heartbeat binding.
+- Created a narrowly scoped Cloudflare account API token with **Individual Workers Editor** access to only the existing `velvet-watchdog` Worker. Stored it as the Worker secret `CF_API_TOKEN`; the token value is not in GitHub, source code, or this document.
+- Added `POST /recover` to the Worker. It verifies the signature and claims of a GitHub Actions OIDC JWT, and accepts only this repository, the `main` branch, and this exact watchdog workflow. It then redeploys the currently active Worker version through the Cloudflare API. A five-minute KV rate limit prevents repeated recovery calls.
+- Updated `.github/workflows/watchdog-restart.yml` to request GitHub OIDC identity (`id-token: write`) and call the Worker recovery endpoint only when the health check fails. The workflow no longer requires a `CLOUDFLARE_API_TOKEN` GitHub Actions secret.
+- Live `/health` check returns online, heartbeat monitoring ready, and automatic recovery configured. Worker settings confirm the KV binding and both secret bindings exist.
+- GitHub Actions run `46806854142`: health-check step passed; recovery was correctly skipped because the service was healthy. The OIDC recovery branch has not yet been end-to-end exercised during a controlled recovery test.
+- Live `/status` still reports all seven production components as `not_connected`. No fake heartbeats were written: GPU/video, scene generation, visual QA, audio QA, repair loop, final-master QA, and review storage need their real services/pipelines to report authenticated heartbeats before they can be marked connected.
