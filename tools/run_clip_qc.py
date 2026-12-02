@@ -21,6 +21,12 @@ def run_adapter(command: list[str], payload: dict[str, Any], timeout: int) -> di
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {"status":"NOT_RUN","detail":f"Adapter unavailable or timed out: {exc}"}
     if proc.returncode != 0:
+        try:
+            failure=json.loads(proc.stdout)
+            if isinstance(failure,dict) and failure.get("status")=="FAIL":
+                return failure
+        except json.JSONDecodeError:
+            pass
         return {"status":"NOT_RUN","detail":f"Adapter exited {proc.returncode}: {proc.stderr[-500:]}"}
     try:
         result=json.loads(proc.stdout)
@@ -40,11 +46,10 @@ def run_job(job: dict[str,Any], root: Path, timeout: int=120) -> dict[str,Any]:
              "dialogue_path":job.get("dialogue_path")}
     adapters=job.get("adapters",{})
     for name in sorted(REQUIRED_CHECKS):
-        if name=="technical_media" and not adapters.get(name):
-            # Technical checks can use a configured ffprobe adapter; no fake PASS is emitted.
-            checks[name]={"status":"NOT_RUN","detail":"Configure a technical_media adapter (e.g. ffprobe wrapper)"}
-        else:
-            checks[name]=run_adapter(adapters.get(name),payload,timeout)
+        command=adapters.get(name)
+        if name=="technical_media" and not command:
+            command=[sys.executable,str(Path(__file__).with_name("ffprobe_clip_adapter.py"))]
+        checks[name]=run_adapter(command,payload,timeout)
     evidence={**job,"checks":checks}
     report=evaluate(evidence,root)
     report["adapter_execution"]={k:{"status":v["status"],"evidence_id":v.get("evidence_id")} for k,v in checks.items()}
