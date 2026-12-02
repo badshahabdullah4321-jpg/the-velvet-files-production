@@ -1,0 +1,33 @@
+name: Episode Package Validator
+
+on:
+  push:
+    paths:
+      - "tools/validate_episode_package.py"
+      - "tests/test_episode_package_validator.py"
+      - ".github/workflows/episode-package-validator.yml"
+  pull_request:
+    paths:
+      - "tools/validate_episode_package.py"
+      - "tests/test_episode_package_validator.py"
+      - ".github/workflows/episode-package-validator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validator-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run validator unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Check validator syntax
+        run: python -m py_compile tools/validate_episode_package.py
