@@ -83,3 +83,12 @@ A separate provider evaluation was committed at `docs/free-hosted-video-generati
 - LTX-2.5 model card states commercial/production use is free under the LTX-2.x Community License for entities under USD 10M annual revenue; entities above that threshold require a paid commercial agreement. The full license governs.
 - Added safe generic-prompt checklist at `docs/loremotion-safe-test-plan-2026-12-02.md`. No project IP, character references, real-person photos, or confidential scripts should be uploaded for the test.
 - No LoreMotion render has yet been independently completed or inspected. Candidate remains UNTESTED; full production remains NOT ESTABLISHED.
+
+
+## Additional verification updates — 2026-12-02
+
+- Final episode media inspector now compares each audio stream's duration against the video duration; differences greater than one second fail. If stream duration is unavailable, the report warns and requires manual alignment review.
+- Added unit tests for audio/video duration mismatch and unavailable audio duration. These changes are committed, but the latest CI result has not yet been confirmed.
+- MOSS-TTS-Nano integration was corrected against the official upstream documentation: its documented Nano path clones from a supplied reference recording. It is not the previously assumed text-prompted four-voice preset engine. The workflow is manual-only and blocks before model download unless 14 approved reference WAVs exist.
+- No MOSS audition WAVs, 14-character portraits/expression sheets, final voices, production video worker, or completed episode masters are currently verified.
+- The n8n workflow JSONs remain inactive drafts; the external generation and QA endpoints are not connected. The Watchdog's online status does not mean production workers are online.
