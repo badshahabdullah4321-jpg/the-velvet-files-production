@@ -36,6 +36,7 @@ Last checked: 2026-12-02
 - GitLab pipeline: https://gitlab.com/the-dominion/velvet-files-renderer/-/pipelines/3142015187
 - Successful 14-character Kokoro audition job: https://gitlab.com/the-dominion/velvet-files-renderer/-/jobs/18560679374
 - Job log reports VOICE_WAV_PASS for C01–C14 and ALL_14_AUDITIONS_GENERATED.
+- Character-to-preset mapping and generated WAV durations are indexed in [VOICE-AUDITION-INDEX.md](VOICE-AUDITION-INDEX.md); every audition remains NOT_LISTENED.
 - Artifacts: 31 matching files, ZIP archive 2,769,422 bytes; artifact expiry 2026-12-09.
 - This is technical generation evidence only. Human listening, character-to-voice suitability approval, dialogue acting review, and final audio QC remain NOT_DONE.
 - These files remain GitLab job artifacts; they have not been copied to Dropbox.
