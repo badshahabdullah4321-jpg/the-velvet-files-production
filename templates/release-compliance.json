@@ -1,0 +1,15 @@
+{
+  "asset_rights_manifest_pass": false,
+  "originality_review_pass": false,
+  "metadata_thumbnail_accuracy_pass": false,
+  "security_secrets_review_pass": false,
+  "technical_creative_qc_pass": false,
+  "current_platform_policy_review_pass": false,
+  "owner_approval": false,
+  "synthetic_content_disclosure_assessment": "unknown",
+  "youtube_disclosure_applied": false,
+  "platform_policy_review_date": "",
+  "official_policy_urls": [],
+  "final_master_sha256": "",
+  "automated_publishing_enabled": false
+}
