@@ -5,7 +5,7 @@ This validates claims recorded by a human from binding provider terms/account UI
 It does not contact a provider, prove a quota, or generate video.
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json
 from pathlib import Path
 from typing import Any
 
