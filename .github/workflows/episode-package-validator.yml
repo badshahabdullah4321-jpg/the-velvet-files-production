@@ -6,11 +6,13 @@ on:
       - "tools/validate_episode_package.py"
       - "tools/create_episode_package.py"
       - "tools/inspect_episode_media.py"
+      - "tools/lint_subtitles.py"
       - "schemas/episode.schema.json"
       - "templates/episode-package/**"
       - "tests/test_episode_package_validator.py"
       - "tests/test_create_episode_package.py"
       - "tests/test_inspect_episode_media.py"
+      - "tests/test_lint_subtitles.py"
       - ".github/workflows/episode-package-validator.yml"
   pull_request:
     paths:
@@ -36,4 +38,4 @@ jobs:
       - name: Run validator unit tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Check validator syntax
-        run: python -m py_compile tools/validate_episode_package.py
+        run: python -m py_compile tools/validate_episode_package.py tools/create_episode_package.py tools/inspect_episode_media.py tools/lint_subtitles.py
