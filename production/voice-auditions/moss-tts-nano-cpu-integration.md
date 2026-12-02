@@ -1,28 +1,31 @@
-# MOSS-TTS-Nano CPU audition integration
+# MOSS-TTS-Nano CPU integration
 
-Status: INTEGRATION ADDED; RUN RESULT PENDING.
+Status: CODE PREPARED; BLOCKED ON APPROVED REFERENCE AUDIO; NOT CONNECTED TO A LIVE GENERATION RUN.
 
-## Why this engine
-- Official OpenMOSS implementation advertises a 100M-parameter TTS-Nano model with ONNX CPU inference and built-in voice presets.
-- The upstream repository is Apache-2.0 licensed; the upstream README points to ONNX model weights on Hugging Face.
-- No API key, card, billing, or paid hosted service is required by this workflow. GitHub Actions free-minute limits still apply.
+## Corrected technical scope
+The official MOSS-TTS-Nano README documents ONNX CPU inference and voice cloning using `--prompt-audio-path`. It does not document the previously assumed English preset list (Ava, Bella, Adam, Nathan), nor a text-prompted 14-voice design feature. Those assumptions have been removed from the implementation.
 
-## Honest scope
-MOSS-TTS-Nano is not a text-prompted 14-voice designer. Its current built-in English presets are Ava, Bella, Adam, and Nathan. The smoke test generates the same fictional dialogue with these four presets to compare basic timbre and intelligibility. It cannot provide 14 individually designed character voices by itself.
+Nano is a 0.1B multilingual speech model with CPU inference and long-text chunking support. Its documented voice cloning workflow requires a source/reference recording. It is not the 1.7B MOSS-VoiceGenerator, a separate model family member for text-prompted voice design.
 
-The upstream project also has a separate 1.7B MOSS-VoiceGenerator for prompt-driven voice design, but that is a different, substantially larger model and is not included in this CPU test.
+## Intended use
+- Use only approved fictional-character reference recordings.
+- The generator expects exactly 14 rows in `production/voice-auditions/moss-reference-inputs.csv` with `character_id,reference_audio_path,dialogue_text`.
+- All 14 reference audio files must exist before model dependencies or weights are downloaded.
+- The ONNX CPU renderer clones from each supplied reference and produces a comparison audition. It does not create a new character voice from a text description alone.
+- No real-person or actor imitation, public sample recordings, or unlicensed voice references.
 
 ## Workflow
 - `.github/workflows/moss-nano-voice-auditions.yml`
-- Runs on push when the integration script/workflow changes, and can also be manually dispatched.
-- Uses the upstream ONNX CPU inference entrypoint; no GPU and no API secret.
-- Produces four WAVs plus a manifest as a GitHub Actions artifact.
+- Manual dispatch only; no automatic push runs or unexpected model downloads.
+- Preflight checks for all 14 approved reference audio files before installing/downloading model dependencies.
+- Generates WAVs with ONNX Runtime CPU and runs technical WAV QC.
+- GitHub Actions free-minute quotas apply. No paid service, card, billing, or paid compute is enabled.
+
+## Current blocker
+No approved 14-character reference WAVs are present in the repository. The workflow must remain blocked until they exist. This is not a successful live connection and no audition files have been generated.
 
 ## Approval gate
-Generated files remain `GENERATED_NOT_REVIEWED_NOT_APPROVED`. No voice is assigned to a character or used in episode production until the user listens, licensing/terms are reviewed, and explicitly approves it.
+Every generated WAV remains `GENERATED_NOT_REVIEWED_NOT_APPROVED`. Technical QC cannot judge acting quality. User listening, commercial-rights review, and explicit approval are required before a voice can be used in episodes.
 
-## Risks / limits
-- A successful workflow run proves only that the model generated WAV files on that runner; it does not prove Netflix-level acting, full-season throughput, or 14 unique voices.
-- CPU runtime and model downloads may exceed runner time/memory limits. A failed run must be treated as a failed test, not silently retried on paid infrastructure.
-- Do not use the upstream preset named Trump or clone/imitate any real person. The test deliberately uses only Ava, Bella, Adam, and Nathan.
-- Check upstream model-weight and dependency terms before commercial production use; the code repository's Apache-2.0 license alone is not a blanket grant for every external asset.
+## Licensing
+The upstream README says the repository follows the root LICENSE file and instructs users to treat it as unlicensed if that file is absent. Verify the current upstream LICENSE and both ONNX model repositories' terms at execution time; do not infer model-weight commercial rights from code alone.
