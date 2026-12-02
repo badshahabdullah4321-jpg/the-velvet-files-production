@@ -36,11 +36,13 @@ The user's required sound is a premium, natural, professionally dubbed drama per
 **Pass threshold:** 85/100, with no critical failure in licensing, consent, intelligibility, or synthetic artefacts. A high score does not override user approval.
 
 ## Engine decision (2026-12-02)
-- **Primary dramatic audition candidate: Qwen3-TTS VoiceDesign 1.7B.** It accepts natural-language descriptions of voice character and acting delivery; the project and VoiceDesign checkpoint publish Apache-2.0 licensing. It is now the primary audition workflow in `generate-qwen3-voice-auditions.yml`.
+- **Primary dramatic audition candidate: Gemini 3.8 Flash TTS.** It supports text-prompted custom voice design, reusable voice IDs, sample previews, and line-level acting direction. The manual GitHub workflow is `generate-gemini-character-voice-auditions.yml`; it requires the user to add `GEMINI_API_KEY` as an Actions secret before running.
+- Google's Gemini Developer API pricing page lists standard Gemini 3.8 Flash TTS input/output as free of charge on the free tier. Rate limits apply and can change. Free-tier content may be used to improve Google products; use only fictional audition material and no private personal data. Do not enable billing or a paid tier.
+- Google states Gemini-generated audio carries an imperceptible SynthID watermark. Do not claim the output is watermark-free.
+- **Qwen3-TTS VoiceDesign 1.7B:** retain as secondary/backup candidate; CPU workflow remains unverified.
 - **Kokoro-82M:** retain only as a lightweight baseline for pronunciation/placeholder tests; not accepted as final dramatic casting engine.
-- **Chatterbox:** do not make it the production dependency. Its upstream repository states that it was retired in August 2026 and is no longer maintained. The model may be considered only as a separately isolated experiment if required.
-- Qwen3's 1.7B VoiceDesign model is compute-heavy. The GitHub Actions CPU workflow is an unverified feasibility test; a successful run and audio artifacts are required before claiming that it works on the current runner.
-- Apache-2.0 model licensing is promising for commercial use, but release checks must still cover the exact checkpoint, dependencies, attribution/notices, GitHub limits, and platform rules.
+- **Chatterbox:** do not make it the production dependency. Its upstream repository states that it was retired in August 2026 and is no longer maintained.
+- Gemini free-tier access and commercial production suitability must be checked before episode recording. Free-tier audition use does not automatically clear all production rights, privacy, quota, or YouTube policy checks.
 
 ## Current evidence
 - Audition scripts and written voice directions: 14/14 prepared.
