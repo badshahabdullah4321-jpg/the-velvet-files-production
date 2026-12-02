@@ -18,3 +18,7 @@ The workflow creates 14 WAV files, a CSV manifest, and a README in the artifact 
 
 ## Quality caveat
 Kokoro is a lightweight open model and may be useful for screening distinct voice timbres, but its emotional acting, dramatic range, and dubbing realism are not guaranteed to meet the project's final cinematic standard. The files must be listened to and scored; user approval remains mandatory.
+
+
+## Dramatic delivery tuning
+See [Kokoro dramatic delivery tuning profile](kokoro-dramatic-delivery-tuning-profile.md) for a controlled 0.90/0.93/0.95 speed comparison protocol, spoken-performance text guidance, blind review scorecard, and the limitations of voice blending. The current generator remains fixed at speed 0.96; the tuning sweep is documented but has not yet been implemented or run.
