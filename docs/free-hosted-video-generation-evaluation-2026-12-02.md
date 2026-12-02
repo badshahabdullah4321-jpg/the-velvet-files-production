@@ -58,3 +58,19 @@ Official rate-limit documentation: https://bigmodel.io/docs/rate-limits
 - BigModel.io video model: UNVERIFIED.
 - GPU worker: NOT_CONNECTED.
 - Next action: continue provider research and build provider-neutral orchestration without enabling any paid path.
+
+
+### LoreMotion (new candidate — needs hands-on validation)
+Website: https://loremotion.com/
+Generator: https://loremotion.com/generate
+- The service currently claims ad-supported free unlimited generations for LTX-Video 2.5 and MiniMax H3, with no signup for the first clip and a free account for further access.
+- Its own page says outputs are 720p H.264 MP4, 3/5/8-second clips; MiniMax H3 is described as 480p up to 15 seconds or 720p up to 5 seconds. The site's claims are not independently verified.
+- It claims no watermark and commercial use, but we have not independently reviewed binding terms, privacy/retention, account eligibility, or whether the claimed unlimited allowance is subject to fair-use throttling.
+- This is the strongest newly identified $0 candidate for a manual short-scene test, but it is NOT yet approved for production. It does not natively deliver 15–20 minute episodes or 1080p masters.
+- Before using any project character/secret story material, verify privacy and data retention. First test only a generic non-confidential prompt and inspect the downloaded file.
+- A 15-minute episode would require 113–300 clips at 8–3 seconds each (before retries); 24 episodes would require roughly 2,700–7,200 clips. This is a large workload even if the free claim holds.
+
+## Revised next test priority
+1. LoreMotion generic 5–8 second 16:9 test (720p only); verify actual queue, export, watermark, audio, metadata, and repeatability.
+2. Keep Hugging Face ZeroGPU as a separate model compatibility test only (5 GPU minutes/day).
+3. Re-check Agnes and BigModel free entitlements in their live account consoles before API integration; public documentation alone does not establish a suitable production quota.
