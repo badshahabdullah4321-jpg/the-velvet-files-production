@@ -72,3 +72,14 @@ A separate provider evaluation was committed at `docs/free-hosted-video-generati
 - This is now the first manual generic-scene test candidate. It is not a production approval: no 1080p output, no 15–20 minute episode output, and privacy/retention/fair-use details still require review.
 - Do not upload confidential story/character material until privacy and retention are checked. Test with a generic non-confidential prompt first.
 - Evaluation details: `docs/free-hosted-video-generation-evaluation-2026-12-02.md`.
+
+
+## LoreMotion legal/privacy review — 2026-12-02
+
+- Reviewed LoreMotion Terms and Privacy Policy. The service says free models are available to EU users aged 16+; do not assume eligibility if age is unknown.
+- The provider says prompts/uploads are sent to its AI and safety providers, are not used to train models, and generated clips are deleted after 48 hours by default (subject to backups/legal/safety exceptions). Terms grant the service a limited operational license to process submitted content.
+- LoreMotion's Terms say generated outputs are owned by the user as between the user and LoreMotion, but underlying model terms also apply and the user remains responsible for commercial use and third-party rights.
+- Important EU restriction: MiniMax H3's official model license excludes the EU, UK, US, and South Korea. For a Cyprus-based workflow, do not use H3 absent separate written authorization. The proposed first test is LTX-2.5 only.
+- LTX-2.5 model card states commercial/production use is free under the LTX-2.x Community License for entities under USD 10M annual revenue; entities above that threshold require a paid commercial agreement. The full license governs.
+- Added safe generic-prompt checklist at `docs/loremotion-safe-test-plan-2026-12-02.md`. No project IP, character references, real-person photos, or confidential scripts should be uploaded for the test.
+- No LoreMotion render has yet been independently completed or inspected. Candidate remains UNTESTED; full production remains NOT ESTABLISHED.
