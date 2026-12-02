@@ -60,16 +60,17 @@ def verify(payload: dict[str, Any]) -> dict[str, Any]:
         if count < minimum or (maximum is not None and count > maximum):
             errors.append(f"{class_id}: observed {count}, expected {minimum}..{maximum if maximum is not None else 'unbounded'}")
     unexpected=[k for k,v in observed.items() if k not in expectations and v>0]
-    if errors:
-        return _result("FAIL","Expected entity count mismatch: "+"; ".join(errors),payload,
-                       model=model,model_version=model_version,input_sha256=input_sha,
-                       observed_counts=observed,unexpected_classes=unexpected)
     if ambiguous or unexpected:
         details=[]
         if ambiguous: details.append("Ambiguous detections: "+", ".join(ambiguous))
         if unexpected: details.append("Unexpected classes need review: "+", ".join(unexpected))
+        if errors: details.append("Count comparison incomplete: "+"; ".join(errors))
         return _result("REVIEW","; ".join(details),payload,model=model,model_version=model_version,
                        input_sha256=input_sha,observed_counts=observed,unexpected_classes=unexpected)
+    if errors:
+        return _result("FAIL","Expected entity count mismatch: "+"; ".join(errors),payload,
+                       model=model,model_version=model_version,input_sha256=input_sha,
+                       observed_counts=observed,unexpected_classes=unexpected)
     return _result("PASS","All specified class counts match detector evidence",payload,
                    model=model,model_version=model_version,input_sha256=input_sha,
                    observed_counts=observed,unexpected_classes=[])
