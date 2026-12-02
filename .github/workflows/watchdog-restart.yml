@@ -37,15 +37,13 @@ jobs:
       - name: Request GitHub OIDC identity and trigger bounded recovery
         if: steps.health.outputs.healthy == 'false'
         env:
-          OIDC_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
-          OIDC_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
           RECOVERY_URL: https://velvet-watchdog.badshahabdullah4321.workers.dev/recover
         run: |
-          test -n "$OIDC_REQUEST_URL" || { echo "GitHub OIDC request URL unavailable"; exit 1; }
-          test -n "$OIDC_REQUEST_TOKEN" || { echo "GitHub OIDC request token unavailable"; exit 1; }
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_URL" || { echo "GitHub OIDC request URL unavailable"; exit 1; }
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" || { echo "GitHub OIDC request token unavailable"; exit 1; }
           OIDC_RESPONSE=$(curl --fail --silent --show-error \
-            -H "Authorization: bearer $OIDC_REQUEST_TOKEN" \
-            "$OIDC_REQUEST_URL&audience=velvet-watchdog-recovery")
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=velvet-watchdog-recovery")
           OIDC_JWT=$(echo "$OIDC_RESPONSE" | jq -r '.value // empty')
           test -n "$OIDC_JWT" || { echo "GitHub did not issue an OIDC token"; exit 1; }
           curl --fail --silent --show-error --max-time 45 \
