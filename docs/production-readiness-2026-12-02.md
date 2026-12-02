@@ -92,3 +92,18 @@ A separate provider evaluation was committed at `docs/free-hosted-video-generati
 - MOSS-TTS-Nano integration was corrected against the official upstream documentation: its documented Nano path clones from a supplied reference recording. It is not the previously assumed text-prompted four-voice preset engine. The workflow is manual-only and blocks before model download unless 14 approved reference WAVs exist.
 - No MOSS audition WAVs, 14-character portraits/expression sheets, final voices, production video worker, or completed episode masters are currently verified.
 - The n8n workflow JSONs remain inactive drafts; the external generation and QA endpoints are not connected. The Watchdog's online status does not mean production workers are online.
+
+
+## Latest operational correction — 2026-12-02 (supersedes earlier live-ready note above)
+
+A later independent GitHub Actions live probe found that the current deployed Watchdog is **not configured for heartbeat monitoring**:
+
+- `/health`: HTTP 200, `status=online`, but `monitoring=pending-configuration` and `heartbeat_storage=not-configured`.
+- `/status`: HTTP 503, `monitoring=not-configured`.
+- The Worker reports the required KV binding `WATCHDOG_KV` is missing. Although the heartbeat auth secret is configured, this alone is insufficient.
+- All seven production components are reported `not_connected`; no synthetic heartbeat is used to disguise this.
+- GitHub Actions Watchdog integration check therefore FAILS, correctly. The recovery workflow previously appeared green while `WATCHDOG_HEALTH_URL` was absent; that false-green path has now been changed to fail visibly.
+- The latest CPU-only Kokoro smoke attempt reached real model loading but failed in the adapter because Kokoro 0.9.4 yields a `KPipeline.Result` object, not a tuple/list. A compatibility fix and regression test have now been committed to the GitLab renderer project; the new pipeline is pending verification.
+- A GitLab FFmpeg synthetic render smoke test and unit tests passed in the prior pipeline, but no real episode media exists.
+
+This correction supersedes the earlier statement in this file that the deployed Watchdog heartbeat monitoring was active. Do not mark the Watchdog or any production component connected until the live checks and authenticated heartbeats pass.
