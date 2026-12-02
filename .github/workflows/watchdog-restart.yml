@@ -1,0 +1,55 @@
+name: Watchdog health recovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - "watchdog/**"
+      - ".github/workflows/watchdog-restart.yml"
+permissions:
+  contents: read
+jobs:
+  health-and-restart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check watchdog health
+        id: health
+        env:
+          HEALTH_URL: ${{ secrets.WATCHDOG_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "WATCHDOG_HEALTH_URL secret is missing; cannot probe or restart the remote service."
+            exit 0
+          fi
+          code=$(curl -sS -o health.json -w "%{http_code}" --max-time 20 "$HEALTH_URL")
+          echo "http_code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "200" ] && grep -q '"status":[[:space:]]*"online"' health.json; then
+            echo "healthy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install Wrangler
+        if: steps.health.outputs.configured != 'false' && steps.health.outputs.healthy == 'false'
+        run: npm install --global wrangler@4
+      - name: Redeploy watchdog as bounded restart
+        if: steps.health.outputs.configured != 'false' && steps.health.outputs.healthy == 'false'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          cd watchdog
+          npx wrangler deploy
+      - name: Verify recovered service
+        if: steps.health.outputs.configured != 'false' && steps.health.outputs.healthy == 'false'
+        env:
+          HEALTH_URL: ${{ secrets.WATCHDOG_HEALTH_URL }}
+        run: |
+          sleep 10
+          curl --fail --silent --show-error --max-time 20 "$HEALTH_URL" | tee recovered-health.json
+          grep -q '"status":[[:space:]]*"online"' recovered-health.json
