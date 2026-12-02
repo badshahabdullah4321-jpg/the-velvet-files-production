@@ -1,6 +1,12 @@
 name: Watchdog health recovery
 on:
   workflow_dispatch:
+    inputs:
+      force_recovery:
+        description: "Run a controlled recovery test while the service is healthy"
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "*/15 * * * *"
   push:
@@ -19,6 +25,7 @@ jobs:
       - name: Check watchdog health and monitoring readiness
         id: health
         env:
+          FORCE_RECOVERY: ${{ inputs.force_recovery }}
           HEALTH_URL: ${{ secrets.WATCHDOG_HEALTH_URL || 'https://velvet-watchdog.badshahabdullah4321.workers.dev/health' }}
         run: |
           set +e
@@ -29,6 +36,10 @@ jobs:
           if [ "$curl_rc" -eq 0 ] && [ "$code" = "200" ] && grep -q '"status":[[:space:]]*"online"' health.json && grep -q '"monitoring":[[:space:]]*"ready-for-heartbeats"' health.json; then
             echo "healthy=true" >> "$GITHUB_OUTPUT"
             echo "Watchdog and heartbeat monitoring are ready."
+          if [ "$FORCE_RECOVERY" = "true" ]; then
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            echo "Controlled recovery test requested."
+          fi
           else
             echo "healthy=false" >> "$GITHUB_OUTPUT"
             echo "Watchdog or heartbeat monitoring is unhealthy; requesting authenticated recovery."
