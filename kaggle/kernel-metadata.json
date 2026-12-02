@@ -1,0 +1,15 @@
+{
+  "id": "badshahabdullah4321/velvet-files-t4x2-diagnostic",
+  "title": "Velvet Files T4x2 GPU Diagnostic",
+  "code_file": "t4x2-gpu-diagnostic.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "keywords": [
+    "gpu",
+    "pytorch",
+    "diagnostic"
+  ]
+}
