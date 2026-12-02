@@ -29,7 +29,7 @@ class MediaInspectionTests(unittest.TestCase):
             "avg_frame_rate": "24/1"
         }]
         if audio:
-            streams.append({"codec_type": "audio", "codec_name": audio_codec})
+            streams.append({"codec_type": "audio", "codec_name": audio_codec, "duration": duration})
         return {"streams": streams, "format": {"format_name": "mov,mp4,m4a", "duration": duration}}
 
     def test_valid_delivery_target_passes(self):
@@ -57,6 +57,20 @@ class MediaInspectionTests(unittest.TestCase):
         report = inspect(self.media, self.sample(audio_codec="mp3"))
         self.assertEqual(report["result"], "PASS_WITH_WARNINGS")
         self.assertTrue(any("AAC" in warning for warning in report["warnings"]))
+
+    def test_audio_shorter_than_video_fails(self):
+        data = self.sample(duration="900.0")
+        data["streams"][1]["duration"] = "880.0"
+        report = inspect(self.media, data)
+        self.assertEqual(report["result"], "FAIL")
+        self.assertTrue(any("Audio stream 1 duration differs" in error for error in report["errors"]))
+
+    def test_audio_duration_unavailable_requires_review(self):
+        data = self.sample(duration="900.0")
+        del data["streams"][1]["duration"]
+        report = inspect(self.media, data)
+        self.assertEqual(report["result"], "PASS_WITH_WARNINGS")
+        self.assertTrue(any("audio/video alignment requires manual review" in warning for warning in report["warnings"]))
 
 
 if __name__ == "__main__":
