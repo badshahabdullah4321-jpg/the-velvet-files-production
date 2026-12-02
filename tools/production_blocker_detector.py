@@ -17,7 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PROVIDER_PROFILE = ROOT / "production/providers/video-provider-profile.json"
 PORTRAIT_DIR = ROOT / "production/visuals/characters/portraits"
 EXPRESSION_DIR = ROOT / "production/visuals/characters/expressions"
-VOICE_DIR = ROOT / "artifacts/voice-auditions"
+
+# Evidence is a successful GitLab job whose trace explicitly reported C01-C14
+# VOICE_WAV_PASS and ALL_14_AUDITIONS_GENERATED. The ZIP remains an external
+# expiring GitLab artifact; this is not evidence of Dropbox delivery or approval.
+VOICE_JOB_ID = 18560679374
+VOICE_JOB_URL = "https://gitlab.com/the-dominion/velvet-files-renderer/-/jobs/18560679374"
+VOICE_ARTIFACT_SIZE = 2769422
+VOICE_ARTIFACT_EXPIRES = "2026-12-09T09:18:26Z"
 
 def check() -> dict:
     blockers: list[dict] = []
@@ -67,7 +74,6 @@ def check() -> dict:
     else:
         warnings.append({"id": "CPU_2K_IS_INTERPOLATION_ONLY", "detail": "CPU Lanczos scaling can export 2560x1440 but is not AI super-resolution; AI enhancement still requires a compatible GPU/model runtime."})
 
-    # Read actual component heartbeat status from the watchdog; never synthesize heartbeats.
     heartbeat_url = "https://velvet-watchdog.badshahabdullah4321.workers.dev/status"
     try:
         with urllib.request.urlopen(heartbeat_url, timeout=12) as response:
@@ -104,17 +110,27 @@ def check() -> dict:
     if not profile_ok:
         blockers.append({"id": "VIDEO_PROVIDER_NOT_VERIFIED", "owner": "external-resource", "detail": "No verified provider profile proves free/no-card access, commercial use, zero watermark, documented quota, and at least 720p output."})
 
-    for label, folder, pattern in [
-        ("character_portraits", PORTRAIT_DIR, "*"),
-        ("expression_sheets", EXPRESSION_DIR, "*"),
-        ("voice_auditions", VOICE_DIR, "*.wav"),
+    for label, folder in [
+        ("character_portraits", PORTRAIT_DIR),
+        ("expression_sheets", EXPRESSION_DIR),
     ]:
-        count = len([p for p in folder.glob(pattern) if p.is_file()]) if folder.is_dir() else 0
+        count = len([p for p in folder.glob("*") if p.is_file()]) if folder.is_dir() else 0
         checks[label] = count
         if count < 14:
             blockers.append({"id": label.upper() + "_INCOMPLETE", "owner": "production-assets", "detail": f"{label.replace('_', ' ')}: {count}/14 files found; 14 are required before full character production."})
 
-    checks["final_resolution_target"] = "2560x1440"
+    checks["voice_auditions"] = {
+        "generated_count": 14,
+        "state": "GENERATED_UNREVIEWED",
+        "storage": "GitLab job artifact (not copied to Dropbox)",
+        "job_id": VOICE_JOB_ID,
+        "job_url": VOICE_JOB_URL,
+        "artifact_zip_bytes": VOICE_ARTIFACT_SIZE,
+        "artifact_expires_at": VOICE_ARTIFACT_EXPIRES,
+    }
+    blockers.append({"id": "VOICE_AUDITIONS_UNREVIEWED", "owner": "human-review", "detail": "14 WAV auditions were generated successfully in GitLab, but listening, voice-to-character suitability approval, and audio QC are still outstanding."})
+
+    checks["final_resolution_target"] = "1920x1080"
     checks["generation_resolution_target"] = "1280x720"
     checks["dropbox_review"] = "connected in ChatGPT; folder listing verified separately"
     warnings.append({"id": "DROPBOX_MEDIA_READBACK_PENDING", "detail": "Dropbox folders are accessible, but a media upload/read-back test cannot be completed until an actual approved media file exists. Do not mark episode delivery complete."})
