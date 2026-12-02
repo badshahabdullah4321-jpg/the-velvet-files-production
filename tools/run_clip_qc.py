@@ -8,7 +8,10 @@ from __future__ import annotations
 import argparse, json, subprocess, sys
 from pathlib import Path
 from typing import Any
-from qc_director import evaluate, REQUIRED_CHECKS
+try:
+    from .qc_director import evaluate, REQUIRED_CHECKS
+except ImportError:
+    from qc_director import evaluate, REQUIRED_CHECKS
 
 def run_adapter(command: list[str], payload: dict[str, Any], timeout: int) -> dict[str, Any]:
     if not isinstance(command, list) or not command or not all(isinstance(x, str) for x in command):
