@@ -1,0 +1,8 @@
+voice_profile_id,character_id,language,accent,pitch,timbre,pacing,delivery,voice_provider,voice_model,voice_asset_path,voice_asset_sha256,commercial_use_evidence,consent_or_rights_evidence,status,notes
+VOICE-001,CHAR-001,English,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,,,,,,,UNAPPROVED,"No voice audition or final voice selected"
+VOICE-002,CHAR-002,English,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,,,,,,,UNAPPROVED,"No voice audition or final voice selected"
+VOICE-003,CHAR-003,English,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,,,,,,,UNAPPROVED,"No voice audition or final voice selected"
+VOICE-004,CHAR-004,English,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,,,,,,,UNAPPROVED,"No voice audition or final voice selected"
+VOICE-005,CHAR-005,English,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,,,,,,,UNAPPROVED,"No voice audition or final voice selected"
+VOICE-006,CHAR-006,English,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,,,,,,,UNAPPROVED,"No voice audition or final voice selected"
+VOICE-007,CHAR-007,English,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,UNAPPROVED,,,,,,,UNAPPROVED,"No voice audition or final voice selected"
