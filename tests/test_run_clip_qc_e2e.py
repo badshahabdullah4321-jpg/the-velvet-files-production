@@ -14,7 +14,7 @@ class ClipQCEndToEndTests(unittest.TestCase):
           "adapters":{k:[sys.executable,str(self.adapter)] for k in REQUIRED_CHECKS}}
     def tearDown(self): self.tmp.cleanup()
     def write_adapter(self,status):
-        self.adapter.write_text("import json,sys\np=json.load(sys.stdin)\nprint(json.dumps({'status':"+repr(status)+",'evidence_id':'fixture-'+p['shot_id'],'confidence':0.99,'detail':'synthetic adapter fixture'}))\n",encoding="utf-8")
+        self.adapter.write_text("import json,sys\np=json.load(sys.stdin)\nd={'model_id':'fixture-model','model_version':'1','confidence':0.99,'threshold':0.8,'artifact_sha256':'"+'0'*64+"','reference_ids':['REF-01'],'sample_timestamps':[0.0],'expected_label':'calm','observed_label':'calm','offset_ms':0,'scanner_id':'fixture-ocr','scanner_version':'1','templates_checked':1,'text_patterns_checked':1}\nprint(json.dumps({'status':"+repr(status)+",'evidence_id':'fixture-'+p['shot_id'],'details':d}))\n",encoding="utf-8")
     def test_all_adapter_passes_route_next_stage(self):
         self.write_adapter("PASS"); r=run_job(self.job,self.root)
         self.assertEqual(r["decision"],"PASS"); self.assertEqual(r["next_action"],"ENQUEUE_NEXT_STAGE")
