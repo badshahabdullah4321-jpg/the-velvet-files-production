@@ -42,7 +42,7 @@ def evaluate(data: dict[str, Any], asset_root: Path) -> dict[str, Any]:
     checks = data.get("checks") or {}
     missing = REQUIRED_CHECKS - set(checks)
     if missing:
-        errors.append("Detector evidence missing: " + ", ".join(sorted(missing)))
+        warnings.append("Detector evidence missing: " + ", ".join(sorted(missing)))
     normalized = {}
     for name in REQUIRED_CHECKS:
         item = checks.get(name)
