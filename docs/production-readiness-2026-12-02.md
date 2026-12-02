@@ -28,7 +28,7 @@ It proves the deployed Watchdog can read its KV binding, authenticate heartbeat 
 
 ## Production blockers
 
-1. **Video worker:** the user-reported Colab attempt continued to exhaust system RAM after the notebook safety-guard update. Do not retry Wan 2.1 in the current workflow. A separate audit now identifies LTX-Video 2B distilled as a research candidate only; it has not been installed or tested on Colab, and official sources do not guarantee its system-RAM/VRAM fit. See `docs/gpu-engine-alternative-audit-2026-12-02.md`. The worker remains NOT_CONNECTED. Colab Free is temporary and GPU availability is not guaranteed. Do not use it as an always-on/distributed worker.
+1. **Video worker:** the user-reported Colab attempt continued to exhaust system RAM after the notebook safety-guard update. Do not retry Wan 2.1. Official LTX-2.5 minimum requirements (32GB+ VRAM, 32GB RAM, 100GB storage) exclude typical free Colab T4 sessions. Older LTX-Video 2B FP8 remains unproven and requires more than the transformer weights alone. A no-download hardware preflight notebook is now committed at `gpu-worker/Velvet_Files_GPU_Resource_Preflight_No_Download.ipynb`; it must pass its conservative project gates before any model download. See `docs/gpu-engine-alternative-audit-2026-12-02.md`. The worker remains NOT_CONNECTED. Colab Free is temporary and GPU availability is not guaranteed.
 2. **Generation engine:** the code path and official Apache-2.0 model selection are configured, but model load, actual render, VRAM/throughput, output quality, and end-to-end heartbeat have not yet been verified on the user's live GPU session. 1080p upscale and commercial production quality remain unapproved.
 3. **QA providers:** visual and audio evaluators are not configured. Missing or uncertain QA evidence remains a blocker.
 4. **Review storage:** Google Drive connection and read-back test are not verified.
@@ -36,13 +36,14 @@ It proves the deployed Watchdog can read its KV binding, authenticate heartbeat 
 
 ## Acceptance sequence
 
-1. Do not rerun the Wan notebook. Review `docs/gpu-engine-alternative-audit-2026-12-02.md` and build a separate, RAM-guarded LTX 2B candidate notebook with pinned versions.
-2. Check hardware before model download; stop safely if memory headroom is insufficient.
-3. Generate a short low-resolution test clip, verify MP4 metadata, and inspect visual output.
-4. Confirm the authenticated Watchdog heartbeat arrives only after that successful render; only then mark GPU worker connected.
-5. Verify visual quality, rights, watermark status, speed, and resource use before scaling; test 1080p finishing separately.
-6. Connect visual/audio QA and prove evidence-backed decisions plus the three-attempt repair ceiling.
-7. Connect review storage and prove upload/read-back. Only then consider a controlled pilot scene.
+1. Do not rerun the Wan notebook. Run only the no-download resource preflight in a fresh Colab session; it does not download weights or send heartbeats.
+2. If any safety gate fails, STOP. Do not download LTX weights. Reassess free compute options without bypassing quotas or billing.
+3. If all gates pass, review the complete LTX 2B dependency footprint and license, then prepare a separately pinned model-load test.
+4. Generate a short low-resolution test clip, verify MP4 metadata, and inspect visual output.
+5. Confirm the authenticated Watchdog heartbeat arrives only after that successful render; only then mark GPU worker connected.
+6. Verify visual quality, rights, watermark status, speed, and resource use before scaling; test 1080p finishing separately.
+7. Connect visual/audio QA and prove evidence-backed decisions plus the three-attempt repair ceiling.
+8. Connect review storage and prove upload/read-back. Only then consider a controlled pilot scene.
 
 ## Non-negotiable release controls
 
