@@ -53,3 +53,14 @@ It proves the deployed Watchdog can read its KV binding, authenticate heartbeat 
 - Maximum 3 total generation attempts per scene.
 - No paid service, paid GPU, card verification, or billing activation without explicit owner approval.
 - No YouTube upload before explicit owner approval after season review.
+
+
+## $0 hosted video provider evaluation — 2026-12-02
+
+A separate provider evaluation was committed at `docs/free-hosted-video-generation-evaluation-2026-12-02.md`.
+
+- Hugging Face ZeroGPU: official free-account quota is 5 minutes of GPU time per day. Suitable only for a tiny compatibility experiment, not full-season production.
+- Agnes AI: public docs list 1 actual free/default video request per minute, but the documented 500 seconds/day video quota belongs to paid Token Plan tiers. A guaranteed free daily video-duration quota is not established; therefore not approved for production.
+- BigModel.io: general docs describe rate-limited zero-priced model calls at zero balance, but do not prove a specific suitable video model is free or production-capable.
+- No verified $0 provider currently meets the 6–8 hour final runtime target. No paid path is enabled or recommended.
+- Continue provider-neutral orchestration and exact free-entitlement/licensing research. Do not mark the video worker connected until a real validated MP4 and authenticated heartbeat are observed.
