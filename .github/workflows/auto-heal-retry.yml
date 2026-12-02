@@ -1,0 +1,33 @@
+name: Auto-heal failed CI jobs
+on:
+  workflow_run:
+    workflows: ["Automated editing and QC tests"]
+    types: [completed]
+permissions:
+  actions: write
+  contents: read
+  issues: write
+jobs:
+  retry-once:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retry failed jobs once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api --method POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "Requested one bounded retry for failed jobs."
+  report-exhausted:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt >= 2
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report retry exhausted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          gh issue create --repo "$REPO" --title "Auto-heal HOLD: CI failed after one retry" --body "Automatic retry limit reached. Human investigation required. Failed run: $RUN_URL" || true
