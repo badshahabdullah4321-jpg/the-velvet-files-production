@@ -1,0 +1,53 @@
+name: Production blocker detector
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - "tools/production_blocker_detector.py"
+      - "production/providers/**"
+      - "production/visuals/**"
+      - "artifacts/voice-auditions/**"
+      - ".github/workflows/production-blocker-detector.yml"
+permissions:
+  contents: read
+  issues: write
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install media probe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Detect production blockers
+        id: detector
+        continue-on-error: true
+        run: python tools/production_blocker_detector.py
+      - name: Publish blocker report and keep one open tracking issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DETECTOR_OUTCOME: ${{ steps.detector.outcome }}
+        run: |
+          REPORT="$(cat production-readiness-report.json 2>/dev/null || echo '{"status":"BLOCKED","blockers":[{"id":"DETECTOR_DID_NOT_COMPLETE","detail":"Detector failed before producing a report."}]}')"
+          echo "$REPORT" > /tmp/report.json
+          if echo "$REPORT" | grep -q '"status": "READY"'; then
+            echo "Production readiness checks passed."
+            exit 0
+          fi
+          BODY="$(printf 'Automated production readiness report (UTC: %s)\n\n```json\n%s\n```\n\nExternal blockers are not auto-repaired. Auto-Heal handles transient service failures; Auto-Correct handles only allowlisted deterministic code failures. Publishing remains on hold.' "$(date -u +%FT%TZ)" "$REPORT")"
+          EXISTING="$(gh issue list --repo "$REPO" --state open --label production-blocker --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --repo "$REPO" --body "$BODY"
+          else
+            gh issue create --repo "$REPO" --title "Production BLOCKED: prerequisites missing" --label production-blocker --body "$BODY"
+          fi
+          echo "Production blockers detected and recorded in GitHub Issues."
