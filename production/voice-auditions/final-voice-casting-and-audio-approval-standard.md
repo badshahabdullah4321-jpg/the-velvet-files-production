@@ -35,6 +35,13 @@ The user's required sound is a premium, natural, professionally dubbed drama per
 
 **Pass threshold:** 85/100, with no critical failure in licensing, consent, intelligibility, or synthetic artefacts. A high score does not override user approval.
 
+## Engine decision (2026-12-02)
+- **Primary dramatic audition candidate: Qwen3-TTS VoiceDesign 1.7B.** It accepts natural-language descriptions of voice character and acting delivery; the project and VoiceDesign checkpoint publish Apache-2.0 licensing. It is now the primary audition workflow in `generate-qwen3-voice-auditions.yml`.
+- **Kokoro-82M:** retain only as a lightweight baseline for pronunciation/placeholder tests; not accepted as final dramatic casting engine.
+- **Chatterbox:** do not make it the production dependency. Its upstream repository states that it was retired in August 2026 and is no longer maintained. The model may be considered only as a separately isolated experiment if required.
+- Qwen3's 1.7B VoiceDesign model is compute-heavy. The GitHub Actions CPU workflow is an unverified feasibility test; a successful run and audio artifacts are required before claiming that it works on the current runner.
+- Apache-2.0 model licensing is promising for commercial use, but release checks must still cover the exact checkpoint, dependencies, attribution/notices, GitHub limits, and platform rules.
+
 ## Current evidence
 - Audition scripts and written voice directions: 14/14 prepared.
 - Actual audition audio files: 0/14.
