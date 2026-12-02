@@ -1,0 +1,46 @@
+name: Generate 14 Gemini dramatic character voice auditions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-character-voice-auditions
+  cancel-in-progress: false
+
+jobs:
+  generate-auditions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Gemini SDK
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "google-genai>=2.25.0"
+      - name: Verify Gemini API secret exists
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Add GEMINI_API_KEY in repository Actions secrets before running."
+            exit 1
+          fi
+      - name: Generate custom voices and auditions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python tools/generate_gemini_character_voice_auditions.py
+      - name: Upload WAV auditions and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: velvet-files-14-gemini-character-auditions
+          path: artifacts/voice-auditions-gemini/
+          if-no-files-found: error
+          retention-days: 14
