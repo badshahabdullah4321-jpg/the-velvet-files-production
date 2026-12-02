@@ -36,9 +36,6 @@ def main():
             cv2=None
         if not ffmpeg or not tesseract or cv2 is None:
             return result("NOT_RUN","Requires ffmpeg, tesseract OCR and OpenCV")
-        cap=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-i",str(clip),"-vf","fps=1/5,scale=960:-1","-frames:v","24","-f","image2pipe","-vcodec","png","-"],capture_output=True,timeout=180)
-        if cap.returncode or not cap.stdout: return result("NOT_RUN","Could not extract scan frames")
-        # ffmpeg image2pipe may concatenate PNGs; use a temporary frame extraction instead for reliable indexing.
         with tempfile.TemporaryDirectory() as td:
             pattern=str(Path(td)/"frame-%03d.png")
             proc=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-i",str(clip),"-vf","fps=1/5,scale=960:-1","-frames:v","24",pattern],capture_output=True,timeout=180)
