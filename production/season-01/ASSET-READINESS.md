@@ -26,6 +26,12 @@ Last checked: 2026-12-02
 | 13 | Rhea Mercer | NOT_VERIFIED | NOT_VERIFIED | GENERATED_UNREVIEWED |
 | 14 | Helena Cross | NOT_VERIFIED | NOT_VERIFIED | GENERATED_UNREVIEWED |
 
+## Character visual preparation
+- Written appearance designs for all 14 characters are locked in the principal and recurring-supporting character bibles.
+- Character-specific portrait and expression-sheet prompts are prepared in [character-prompts-v1.md](../visuals/character-prompts-v1.md).
+- Prompt preparation is not image generation or approval. All 14 portraits and 14 expression sheets remain NOT_VERIFIED.
+- Image generation remains gated on a verified $0/no-card entitlement, commercial-use rights in the user's territory, documented quota, and zero-watermark output.
+
 ## Voice generation evidence
 - GitLab pipeline: https://gitlab.com/the-dominion/velvet-files-renderer/-/pipelines/3142015187
 - Successful 14-character Kokoro audition job: https://gitlab.com/the-dominion/velvet-files-renderer/-/jobs/18560679374
