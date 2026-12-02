@@ -38,6 +38,41 @@ def run_adapter(command: list[str], payload: dict[str, Any], timeout: int) -> di
         return {"status":"NOT_RUN","detail":"Adapter PASS omitted evidence_id"}
     return result
 
+CREATIVE_EVIDENCE_FIELDS = {
+    "face_reference": ("model_id","model_version","confidence","threshold","artifact_sha256","reference_ids","sample_timestamps"),
+    "voice_identity": ("model_id","model_version","confidence","threshold","artifact_sha256","reference_ids","sample_timestamps"),
+    "expression": ("model_id","model_version","confidence","threshold","artifact_sha256","sample_timestamps","expected_label","observed_label"),
+    "lip_sync": ("model_id","model_version","confidence","threshold","artifact_sha256","sample_timestamps","offset_ms"),
+    "watermark_scan": ("scanner_id","scanner_version","artifact_sha256","sample_timestamps","templates_checked","text_patterns_checked"),
+}
+
+def validate_creative_evidence(name: str, item: dict[str,Any]) -> dict[str,Any]:
+    if item.get("status") != "PASS" or name not in CREATIVE_EVIDENCE_FIELDS:
+        return item
+    details=item.get("details")
+    if not isinstance(details,dict):
+        return {"status":"NOT_RUN","detail":f"{name} PASS omitted structured details"}
+    missing=[key for key in CREATIVE_EVIDENCE_FIELDS[name] if key not in details]
+    if missing:
+        return {"status":"NOT_RUN","detail":f"{name} PASS omitted evidence fields: {', '.join(missing)}"}
+    digest=str(details.get("artifact_sha256",""))
+    if len(digest)!=64 or any(ch not in "0123456789abcdefABCDEF" for ch in digest):
+        return {"status":"NOT_RUN","detail":f"{name} evidence has invalid artifact SHA-256"}
+    if not isinstance(details.get("sample_timestamps"),list) or not details["sample_timestamps"]:
+        return {"status":"NOT_RUN","detail":f"{name} evidence has no sampled timestamps"}
+    if name != "watermark_scan":
+        try:
+            confidence=float(details["confidence"]); threshold=float(details["threshold"])
+        except (TypeError,ValueError):
+            return {"status":"NOT_RUN","detail":f"{name} confidence/threshold is invalid"}
+        if not (0 <= confidence <= 1 and 0 <= threshold <= 1 and confidence >= threshold):
+            return {"status":"FAIL","detail":f"{name} score did not meet its declared threshold","evidence_id":item.get("evidence_id")}
+    if name in ("face_reference","voice_identity") and not details.get("reference_ids"):
+        return {"status":"NOT_RUN","detail":f"{name} evidence lacks approved reference IDs"}
+    if name=="watermark_scan" and (int(details.get("templates_checked",0))<1 or int(details.get("text_patterns_checked",0))<1):
+        return {"status":"NOT_RUN","detail":"Watermark scan lacks reviewed templates or configured text patterns"}
+    return item
+
 def run_job(job: dict[str,Any], root: Path, timeout: int=120) -> dict[str,Any]:
     checks={}
     payload={"shot_id":job.get("shot_id"),"clip_path":job.get("clip_path"),
@@ -49,7 +84,7 @@ def run_job(job: dict[str,Any], root: Path, timeout: int=120) -> dict[str,Any]:
         command=adapters.get(name)
         if name=="technical_media" and not command:
             command=[sys.executable,str(Path(__file__).with_name("ffprobe_clip_adapter.py"))]
-        checks[name]=run_adapter(command,payload,timeout)
+        checks[name]=validate_creative_evidence(name,run_adapter(command,payload,timeout))
     evidence={**job,"checks":checks}
     report=evaluate(evidence,root)
     report["adapter_execution"]={k:{"status":v["status"],"evidence_id":v.get("evidence_id")} for k,v in checks.items()}
