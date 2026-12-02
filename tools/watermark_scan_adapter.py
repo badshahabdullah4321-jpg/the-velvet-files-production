@@ -36,7 +36,6 @@ def main():
             cv2=None
         if not ffmpeg or not tesseract or cv2 is None:
             return result("NOT_RUN","Requires ffmpeg, tesseract OCR and OpenCV")
-        import numpy as np
         cap=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-i",str(clip),"-vf","fps=1/5,scale=960:-1","-frames:v","24","-f","image2pipe","-vcodec","png","-"],capture_output=True,timeout=180)
         if cap.returncode or not cap.stdout: return result("NOT_RUN","Could not extract scan frames")
         # ffmpeg image2pipe may concatenate PNGs; use a temporary frame extraction instead for reliable indexing.
@@ -76,7 +75,8 @@ def main():
             digest=hashlib.sha256(clip.read_bytes()).hexdigest()
             if hits: return result("FAIL","Potential watermark/logo match detected","watermark-scan:"+digest,frames_scanned=scanned,hits=hits[:100])
             if not patterns: return result("NOT_RUN","No watermark text patterns configured; text scan cannot certify absence",frames_scanned=scanned)
-            return result("PASS","OCR and reviewed corner-logo templates scanned all sampled frames","watermark-scan:"+digest,frames_scanned=scanned,template_count=len(gray_templates),limitations="Sampled-frame screening only; not a universal watermark guarantee")
+            details={"scanner_id":"tesseract-opencv-watermark-screen","scanner_version":cv2.__version__,"artifact_sha256":digest,"sample_timestamps":[round(i*5,2) for i in range(scanned)],"templates_checked":len(gray_templates),"text_patterns_checked":len(patterns)}
+            return result("PASS","OCR and reviewed corner-logo templates scanned all sampled frames","watermark-scan:"+digest,details=details,frames_scanned=scanned,limitations="Sampled-frame screening only; not a universal watermark guarantee")
     except Exception as exc:
         return result("NOT_RUN",f"Scanner error: {exc}")
 if __name__=="__main__": raise SystemExit(main())
