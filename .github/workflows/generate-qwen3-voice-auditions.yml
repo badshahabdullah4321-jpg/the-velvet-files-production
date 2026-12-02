@@ -2,6 +2,10 @@ name: Generate 14 dramatic voice auditions (Qwen3-TTS)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/generate-qwen3-voice-auditions.yml"
+      - "tools/generate_qwen3_voice_design_auditions.py"
 
 permissions:
   contents: read
