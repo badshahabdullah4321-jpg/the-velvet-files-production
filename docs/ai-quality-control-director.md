@@ -55,3 +55,9 @@ The gate engine can decide from supplied evidence and prevent forwarding when ev
 - Prop/scene continuity: generic object detection cannot guarantee detection of a specific six-well box, card count, colour/material, wardrobe or shot geography. No model is approved/validated for these project-specific classes. Keep HUMAN_REVIEW until custom labelled validation data and commercially licensed weights exist.
 - Technical media: existing ffprobe-based `tools/inspect_episode_media.py` remains the technical validator. It is separate from semantic face/voice checks.
 - These adapters are code integrations, not a deployed service. They require approved reference stills, clean voice reference recordings, extracted dialogue audio, ffmpeg, packages/model weights, and measured validation. No such end-to-end media run is claimed.
+
+## Structured prop/scene evidence verifier (v1.2)
+- Added `detectors/prop_scene_evidence.py`. It accepts upstream detector observations plus a per-shot expected class/count manifest, checks confidence thresholds and model/version/input-hash provenance, and emits PASS/FAIL/REVIEW.
+- This is an evidence verifier, not a visual model: it does not inspect pixels or discover objects. It can only check the upstream detector's claims. Missing evidence, low-confidence observations, unexpected classes or incomplete provenance cannot auto-pass.
+- Exact object identity, colour/material, spatial position, six-well geometry and continuity across shots are not proven by class counts. These still require dedicated validated models and human review.
+- Six synthetic tests cover exact match, missing expected item, unexpected class, low confidence, missing provenance and empty detections. Synthetic tests validate decision logic only, not detector accuracy.
