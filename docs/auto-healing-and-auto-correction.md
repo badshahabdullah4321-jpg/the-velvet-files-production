@@ -13,13 +13,13 @@ Set these repository secrets in Settings -> Secrets and variables -> Actions:
 - CLOUDFLARE_API_TOKEN: scoped token with Cloudflare Workers Scripts edit/deploy permission.
 - CLOUDFLARE_ACCOUNT_ID: Cloudflare account ID.
 
-No secret values belong in source control. If any are missing, automatic remote restart cannot run; the workflow reports the missing configuration and does not pretend recovery succeeded.
+No secret values belong in source control. If `WATCHDOG_HEALTH_URL` is missing, the watchdog workflow fails visibly rather than returning a misleading green success. If Cloudflare credentials or Worker KV/token bindings are missing, deployment/recovery cannot complete and the run fails visibly.
 
 ## Safety boundaries
 - One automatic CI retry maximum.
 - No arbitrary AI-generated source edits.
 - Only allowlisted exact-pattern fixes.
-- All code repairs go through a branch and pull request; no unreviewed main-branch mutation.
+- All code repairs go through a branch and pull request; a human must review and merge. Automatic PR merge is disabled.
 - Production deploy only runs from the configured Cloudflare Worker source.
 - YouTube publishing and episode approval are not part of this automation.
 - A successful watchdog HTTP health check does not prove GPU, scene generation, visual QA, audio QA, or video rendering are healthy; those require authenticated component heartbeats.
