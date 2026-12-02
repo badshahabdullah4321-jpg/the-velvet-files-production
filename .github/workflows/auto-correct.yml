@@ -54,4 +54,4 @@ jobs:
           git push origin "$BRANCH"
           gh pr create --repo "${{ github.repository }}" --head "$BRANCH" --base main --title "Auto-repair CI failure #$RUN_ID" --body "A narrowly allowlisted deterministic repair was applied. Unit tests passed on the repair branch. Review the diff and CI checks before merge. Unknown failures are never modified automatically."
           PR_URL=$(gh pr list --repo "${{ github.repository }}" --head "$BRANCH" --json url --jq ".[0].url")
-          gh pr merge "$PR_URL" --squash --delete-branch
+          echo "Repair PR created for human review: $PR_URL"
