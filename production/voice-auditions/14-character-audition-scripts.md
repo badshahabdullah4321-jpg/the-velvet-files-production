@@ -1,7 +1,7 @@
 # The Velvet Files — 14-Character Voice Audition Pack
 ## Version 1.0 | Status: SCRIPT PREPARED — AUDIO NOT GENERATED
 
-This pack prepares original, short audition lines for all fourteen currently registered recurring characters. It is not a recorded audition, final casting decision, voice-clone permission, or approval of any voice provider/model. The seven principal written designs remain locked; the seven supporting designs remain proposed.
+This pack prepares original, short audition lines for all fourteen currently registered recurring characters. It is not a recorded audition, final casting decision, voice-clone permission, or approval of any voice provider/model. All fourteen written character designs are user-approved and locked as of 2026-12-02.
 
 ## Recording protocol
 - Record each character separately using the same neutral recording conditions.
@@ -49,7 +49,7 @@ This pack prepares original, short audition lines for all fourteen currently reg
 **Audition line:** “People imagine the truth is a key. It isn't. A key opens a door. The truth decides who survives what is behind it.”
 **Performance takes:** Soft-spoken authority; then a rare moment of genuine regret.
 
-## Supporting cast — proposed voice targets; audio pending
+## Supporting cast — user-approved written voice targets; audio pending
 
 ### CHAR-008 — Dr. Thomas Vale
 **Direction:** Mid-low, warm weathered voice with slight breathiness; measured contemporary British English; slow-medium with thoughtful pauses.
