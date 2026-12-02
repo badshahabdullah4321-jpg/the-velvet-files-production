@@ -1,0 +1,11 @@
+reference_id,subject_id,reference_type,canonical_description,canon_source,version,file_path,sha256,rights_manifest_asset_id,approval_status,approved_by,approved_at,change_note
+REF-STYLE-001,PROJECT,style,Shared visual style block; details to be approved,PROJECT_CANON_PENDING,v1.0,,,,PENDING,,,"Do not invent visual traits before canon review"
+REF-PALETTE-001,PROJECT,palette,"Burgundy #5A0E1B where canon specifies",LEGACY_CANON_SUMMARY,v1.0,,,,PENDING,,,"Not a global tint; apply only where canon specifies"
+REF-PROP-E01-S01-001,E01-S01-PROP-01,prop,"Six wells; one matte black card in well 1; five empty wells; burgundy #5A0E1B; no yellow, brass or extra cards; SH08 first interior reveal",LEGACY_CANON_SUMMARY,v1.0,,,,PENDING,,,"Verify against primary canon before approval"
+REF-CHAR-001,CHAR-001,character,UNVERIFIED,PRIMARY_CANON_REQUIRED,v1.0,,,,PENDING,,,"Character reference image/description not yet supplied"
+REF-CHAR-002,CHAR-002,character,UNVERIFIED,PRIMARY_CANON_REQUIRED,v1.0,,,,PENDING,,,"Character reference image/description not yet supplied"
+REF-CHAR-003,CHAR-003,character,UNVERIFIED,PRIMARY_CANON_REQUIRED,v1.0,,,,PENDING,,,"Character reference image/description not yet supplied"
+REF-CHAR-004,CHAR-004,character,UNVERIFIED,PRIMARY_CANON_REQUIRED,v1.0,,,,PENDING,,,"Character reference image/description not yet supplied"
+REF-CHAR-005,CHAR-005,character,UNVERIFIED,PRIMARY_CANON_REQUIRED,v1.0,,,,PENDING,,,"Character reference image/description not yet supplied"
+REF-CHAR-006,CHAR-006,character,UNVERIFIED,PRIMARY_CANON_REQUIRED,v1.0,,,,PENDING,,,"Character reference image/description not yet supplied"
+REF-CHAR-007,CHAR-007,character,UNVERIFIED,PRIMARY_CANON_REQUIRED,v1.0,,,,PENDING,,,"Victor: legacy note says late 50s/early 60s, silver slicked-back hair, midnight-blue suit; not in E01 Scene 1. Verify primary canon."
