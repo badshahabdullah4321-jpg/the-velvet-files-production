@@ -22,8 +22,8 @@ jobs:
         run: |
           if [ -z "$HEALTH_URL" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "WATCHDOG_HEALTH_URL secret is missing; cannot probe or restart the remote service."
-            exit 0
+            echo "::error::WATCHDOG_HEALTH_URL secret is missing; remote service cannot be monitored or restarted."
+            exit 1
           fi
           set +e
           code=$(curl -sS -o health.json -w "%{http_code}" --max-time 20 "$HEALTH_URL")
