@@ -9,6 +9,7 @@ This file records verified state only. A passing control-plane test is not evide
 - GitHub Actions Watchdog integration check: PASS.
 - Watchdog unit tests: 6 passed, 0 failed.
 - Heartbeat freshness rule: 1,200 seconds; recommended reporting interval: 900 seconds.
+- Colab no-download resource preflight: **STOP**. Reported system RAM total 12.67 GiB; available RAM 11.53 GiB; free disk 107.62 GiB; NVIDIA GPU not detected; VRAM unavailable. Project gates failed for GPU detection, >=12 GiB VRAM, and >=16 GiB available RAM; disk gate (>=20 GiB) passed.
 
 ## Component state from the latest live check
 
@@ -28,16 +29,16 @@ It proves the deployed Watchdog can read its KV binding, authenticate heartbeat 
 
 ## Production blockers
 
-1. **Video worker:** the user-reported Colab attempt continued to exhaust system RAM after the notebook safety-guard update. Do not retry Wan 2.1. Official LTX-2.5 minimum requirements (32GB+ VRAM, 32GB RAM, 100GB storage) exclude typical free Colab T4 sessions. Older LTX-Video 2B FP8 remains unproven and requires more than the transformer weights alone. A no-download hardware preflight notebook is now committed at `gpu-worker/Velvet_Files_GPU_Resource_Preflight_No_Download.ipynb`; it must pass its conservative project gates before any model download. See `docs/gpu-engine-alternative-audit-2026-12-02.md`. The worker remains NOT_CONNECTED. Colab Free is temporary and GPU availability is not guaranteed.
-2. **Generation engine:** the code path and official Apache-2.0 model selection are configured, but model load, actual render, VRAM/throughput, output quality, and end-to-end heartbeat have not yet been verified on the user's live GPU session. 1080p upscale and commercial production quality remain unapproved.
+1. **Video worker:** the user-reported Colab attempt continued to exhaust system RAM after the notebook safety-guard update. Do not retry Wan 2.1. The latest no-download preflight found no NVIDIA GPU, 11.53 GiB available system RAM (below the project's 16 GiB gate), and 107.62 GiB free disk. Decision: `STOP_NO_MODEL_DOWNLOAD`. Do not download LTX weights or rerun a video-generation notebook in this runtime. A new/fresh runtime with an actually detected GPU and all conservative gates passing would be required before model-load review. Official LTX-2.5 minimum requirements (32GB+ VRAM, 32GB RAM, 100GB storage) exclude typical free Colab T4 sessions. Older LTX-Video 2B FP8 remains unproven and requires more than the transformer weights alone. See `docs/gpu-engine-alternative-audit-2026-12-02.md`. The worker remains NOT_CONNECTED. Colab Free is temporary and GPU availability is not guaranteed.
+2. **Generation engine:** model load, actual render, VRAM/throughput, output quality, and end-to-end heartbeat have not been verified on the user's live GPU session. 1080p upscale and commercial production quality remain unapproved.
 3. **QA providers:** visual and audio evaluators are not configured. Missing or uncertain QA evidence remains a blocker.
 4. **Review storage:** Google Drive connection and read-back test are not verified.
 5. **Publishing:** remains disabled until the owner reviews the completed season and explicitly approves release.
 
 ## Acceptance sequence
 
-1. Do not rerun the Wan notebook. Run only the no-download resource preflight in a fresh Colab session; it does not download weights or send heartbeats.
-2. If any safety gate fails, STOP. Do not download LTX weights. Reassess free compute options without bypassing quotas or billing.
+1. Do not rerun the Wan notebook. The latest no-download preflight failed: no GPU detected and available RAM below the project gate. Do not download weights or run model-generation code in this runtime.
+2. Reassess genuinely free compute options without bypassing quotas or billing. Only consider a fresh runtime after a hardware-only preflight confirms a detected GPU and all project gates.
 3. If all gates pass, review the complete LTX 2B dependency footprint and license, then prepare a separately pinned model-load test.
 4. Generate a short low-resolution test clip, verify MP4 metadata, and inspect visual output.
 5. Confirm the authenticated Watchdog heartbeat arrives only after that successful render; only then mark GPU worker connected.
