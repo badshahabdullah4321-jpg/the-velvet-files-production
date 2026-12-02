@@ -1,0 +1,49 @@
+name: MOSS-TTS-Nano CPU voice audition smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/generate_moss_nano_voice_auditions.py"
+      - ".github/workflows/moss-nano-voice-auditions.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moss-nano-auditions
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout production repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install lightweight ONNX CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=1.24" "onnxruntime>=1.20.0" "sentencepiece>=0.1.99" soundfile huggingface_hub safetensors
+
+      - name: Fetch official MOSS-TTS-Nano source
+        run: |
+          git clone --depth 1 https://github.com/OpenMOSS/MOSS-TTS-Nano.git vendor/MOSS-TTS-Nano
+
+      - name: Generate four built-in English preset auditions on CPU
+        run: python tools/generate_moss_nano_voice_auditions.py
+
+      - name: Upload audition WAVs and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: moss-tts-nano-english-voice-comparison
+          path: artifacts/voice-auditions-moss-nano/
+          if-no-files-found: error
+          retention-days: 30
