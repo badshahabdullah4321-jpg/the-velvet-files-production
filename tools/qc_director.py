@@ -7,7 +7,7 @@ from typing import Any
 
 REQUIRED_CHECKS = {
     "face_reference", "voice_identity", "expression", "lip_sync",
-    "prop_continuity", "scene_continuity", "technical_media"
+    "prop_continuity", "scene_continuity", "technical_media", "watermark_scan"
 }
 VALID = {"PASS", "FAIL", "REVIEW", "NOT_RUN"}
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{1,100}$")
