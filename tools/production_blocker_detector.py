@@ -9,6 +9,8 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +36,53 @@ def check() -> dict:
         gpu_ok = proc.returncode == 0
     checks["local_gpu"] = gpu_ok
     if not gpu_ok:
-        blockers.append({"id": "GPU_COMPUTE_UNAVAILABLE", "owner": "external-resource", "detail": "This runner has no detectable NVIDIA GPU. Video generation and 2K upscaling cannot start here; no paid/card-based compute will be provisioned automatically."})
+        blockers.append({"id": "GPU_COMPUTE_UNAVAILABLE", "owner": "external-resource", "detail": "This runner has no detectable NVIDIA GPU. AI video generation and AI super-resolution cannot start here; no paid/card-based compute will be provisioned automatically."})
+
+    # Verify a real CPU 720p -> 2K FFmpeg scale/encode smoke test separately.
+    cpu_2k_ok = False
+    ffprobe = shutil.which("ffprobe")
+    if ffmpeg and ffprobe:
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp) / "cpu_2k_smoke.mp4"
+                subprocess.run([
+                    ffmpeg, "-v", "error", "-f", "lavfi", "-i",
+                    "color=c=black:s=1280x720:d=0.1", "-frames:v", "1",
+                    "-vf", "scale=2560:1440:flags=lanczos", "-pix_fmt",
+                    "yuv420p", "-y", str(output)
+                ], check=True, capture_output=True, timeout=60)
+                probe = subprocess.run([
+                    ffprobe, "-v", "error", "-select_streams", "v:0",
+                    "-show_entries", "stream=width,height", "-of", "json",
+                    str(output)
+                ], check=True, capture_output=True, text=True, timeout=15)
+                streams = json.loads(probe.stdout).get("streams", [])
+                cpu_2k_ok = bool(streams and streams[0].get("width") == 2560 and streams[0].get("height") == 1440)
+        except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+            cpu_2k_ok = False
+    checks["cpu_2k_ffmpeg_upscale_smoke"] = cpu_2k_ok
+    checks["ai_super_resolution_gpu"] = gpu_ok
+    if not cpu_2k_ok:
+        blockers.append({"id": "CPU_2K_EXPORT_UNAVAILABLE", "owner": "auto-heal", "detail": "FFmpeg CPU 2K scaling/encoding smoke test failed on this runner."})
+    else:
+        warnings.append({"id": "CPU_2K_IS_INTERPOLATION_ONLY", "detail": "CPU Lanczos scaling can export 2560x1440 but is not AI super-resolution; AI enhancement still requires a compatible GPU/model runtime."})
+
+    # Read actual component heartbeat status from the watchdog; never synthesize heartbeats.
+    heartbeat_url = "https://velvet-watchdog.badshahabdullah4321.workers.dev/status"
+    try:
+        with urllib.request.urlopen(heartbeat_url, timeout=12) as response:
+            heartbeat_report = json.loads(response.read().decode("utf-8"))
+        components = heartbeat_report.get("components", [])
+        checks["watchdog_heartbeat_components"] = [
+            {"id": c.get("id"), "name": c.get("name"), "status": c.get("status"), "last_seen": c.get("last_seen")}
+            for c in components
+        ]
+        missing = [c for c in components if c.get("status") != "online"]
+        if missing:
+            blockers.append({"id": "PRODUCTION_HEARTBEATS_MISSING", "owner": "service-integration", "detail": f"{len(missing)}/{len(components)} watchdog components are not reporting fresh online heartbeats: " + ", ".join(c.get("id", "unknown") + "=" + str(c.get("status")) for c in missing)})
+    except Exception as exc:
+        checks["watchdog_heartbeat_probe"] = "unreachable: " + type(exc).__name__
+        warnings.append({"id": "WATCHDOG_STATUS_PROBE_UNAVAILABLE", "detail": "GitHub runner could not read the public watchdog /status endpoint; component heartbeat state must be verified directly."})
 
     profile_ok = False
     if PROVIDER_PROFILE.is_file():
@@ -68,8 +116,8 @@ def check() -> dict:
 
     checks["final_resolution_target"] = "2560x1440"
     checks["generation_resolution_target"] = "1280x720"
-    checks["dropbox_review"] = "connected in ChatGPT; not testable from GitHub runner"
-    warnings.append({"id": "DROPBOX_RUNNER_PROBE_UNAVAILABLE", "detail": "Dropbox is connected in ChatGPT, but this runner has no verified Dropbox upload/read-back credential. Do not mark media delivery complete until a real upload and read-back test."})
+    checks["dropbox_review"] = "connected in ChatGPT; folder listing verified separately"
+    warnings.append({"id": "DROPBOX_MEDIA_READBACK_PENDING", "detail": "Dropbox folders are accessible, but a media upload/read-back test cannot be completed until an actual approved media file exists. Do not mark episode delivery complete."})
 
     return {
         "status": "READY" if not blockers else "BLOCKED",
