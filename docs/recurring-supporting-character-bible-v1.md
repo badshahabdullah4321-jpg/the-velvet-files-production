@@ -1,7 +1,7 @@
 # THE VELVET FILES — Recurring Supporting Character Bible
-## Version 1.0 | Status: PROPOSED — NOT LOCKED
+## Version 1.0 | Status: USER-APPROVED — DESIGN LOCKED
 
-This companion bible defines seven proposed recurring supporting characters beyond the seven principal characters already locked in Character Bible v1.0. Their names, appearances, voices and roles are proposals, not locked canon. No reference images, expression sheets or voice auditions have been generated or tested.
+This companion bible defines seven proposed recurring supporting characters beyond the seven principal characters already locked in Character Bible v1.0. The user explicitly approved all seven written supporting-character designs on 2026-12-02. Their names, appearances and proposed story functions are now locked at the written-design level. Voice profiles remain targets only; no reference images, expression sheets or voice auditions have been generated or tested.
 
 ## Cast count at this draft stage
 - 7 locked principal characters: CHAR-001 to CHAR-007.
@@ -89,7 +89,7 @@ This companion bible defines seven proposed recurring supporting characters beyo
 **Speech:** Plain and direct; does not let others make decisions for her.
 
 ## Continuity and approval
-- All seven supporting designs remain **PROPOSED_NOT_LOCKED** until the user explicitly approves them.
+- All seven supporting designs are **USER_APPROVED_DESIGN_LOCKED** as of 2026-12-02. This approval covers the written designs only; it does not approve uncreated portraits, expression sheets, recorded voices or final performances.
 - No reference images, expression sheets or voice auditions are represented as generated or tested.
 - Confirm story function and scene chronology before a supporting character's first production scene.
 - Any role changes must update story bible and registries together.
