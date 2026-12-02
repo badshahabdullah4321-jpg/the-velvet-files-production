@@ -40,6 +40,9 @@ jobs:
       - name: Generate four built-in English preset auditions on CPU
         run: python tools/generate_moss_nano_voice_auditions.py
 
+      - name: Run technical WAV quality checks
+        run: python tools/qc_moss_nano_voice_auditions.py
+
       - name: Upload audition WAVs and manifest
         uses: actions/upload-artifact@v4
         with:
