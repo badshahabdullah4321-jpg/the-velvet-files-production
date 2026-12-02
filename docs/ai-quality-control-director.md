@@ -1,0 +1,39 @@
+# AI Quality Control Director — Architecture and Operating Contract
+Version 1.0 | Status: GATE ENGINE ADDED; MEDIA DETECTORS NOT YET INTEGRATED/VALIDATED
+
+## Required per-clip checks
+1. Face/reference: compare each visible character against the approved, versioned reference for the shot; report identity confidence, face visibility/occlusion, and reference version.
+2. Voice identity: compare dialogue audio against the approved speaker voice profile; report speaker match/confidence and segments. Never infer identity from text alone.
+3. Expression: compare requested emotional beat with observed facial expression/action; return a review score and timestamped evidence. This is advisory, not objective truth.
+4. Lip-sync: align mouth motion with the assigned dialogue audio and timestamps; report offsets and confidence.
+5. Prop continuity: compare expected prop IDs, counts, colours, materials and positions with detected objects and approved reference frames.
+6. Scene continuity: compare location, wardrobe, lighting, screen direction, time-of-day, shot order and prior/next-shot metadata.
+7. Technical media: codec, frame size, frame rate, duration, audio/video presence, black/frozen frames, decode faults, clipping/loudness and subtitle sync.
+
+## Evidence contract
+Detector adapters must emit a JSON record per check:
+`{"status":"PASS|FAIL|REVIEW|NOT_RUN","evidence_id":"stable-id","confidence":0.0,"timestamps":[],"reference_version":"...","detail":"..."}`
+A PASS without evidence_id is rejected. Missing detector output, missing approved reference, low confidence, or REVIEW results are HOLD; they never silently pass. Each adapter must record its model/provider/version, configuration, input asset SHA-256, output evidence path and calibrated confidence threshold.
+
+## Gate and repair lifecycle
+`INGEST → DETECT → QC_GATE`
+- PASS only when every required check has valid evidence and PASS status; then enqueue the shot for the configured next stage.
+- FAIL routes to REPAIR with a bounded attempt count; repaired output gets a new asset ID/hash and is fully rechecked from scratch.
+- REVIEW, NOT_RUN, missing references, missing evidence or exhausted repair attempts route to HUMAN_HOLD.
+- No failed or held clip is forwarded.
+- The episode-level owner approval remains mandatory; shot-level auto-pass never authorizes publishing.
+
+## Implementation now in repository
+- `tools/qc_director.py`: fail-closed evidence evaluator, bounded repair decision, and optional local next-stage queue append.
+- `tests/test_qc_director.py`: gate, evidence, reference, retry and path-safety tests.
+- CI runs these tests and syntax checks.
+This is a control-plane gate. It does not itself run face recognition, speaker verification, expression recognition, lip-sync analysis or object detection.
+
+## Detector adapters still required
+Integrate and validate separate visual/audio adapters for face embeddings, speaker embeddings, expression/action cues, audiovisual lip-sync, object/prop detection and scene continuity. Select only models with acceptable commercial terms, supported hardware and measured accuracy. Build a labelled validation set for all 14 characters, their expressions, voices, props and locations. Establish per-check precision/recall and false-accept limits before allowing automatic PASS. If no suitable licensed free model/service is available, retain HUMAN_HOLD.
+
+## Safety and privacy
+Only use original/consented voice assets and approved character references. Restrict access to source media and biometric-like face/voice embeddings. Keep hashes and audit logs. Do not use face/voice matching to identify real people; these checks are limited to fictional cast assets with rights/consent. Never upload confidential scripts or reference assets to a third party without review.
+
+## Honest deployment status
+The gate engine can decide from supplied evidence and prevent forwarding when evidence is missing or failed. The actual multimodal detectors, repair worker, persistent queue/worker runner and production media integration are not yet deployed. No clip has been tested end-to-end.
