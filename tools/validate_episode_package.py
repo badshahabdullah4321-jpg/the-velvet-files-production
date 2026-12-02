@@ -51,7 +51,7 @@ def read_csv(path: Path, required: set[str], errors: list[str]) -> list[dict[str
         return []
 
 
-def timestamp_ms(value: str) -> int | None:
+def timestamp_ms(value: str) -> tuple[int, int] | None:
     match = SRT_TIME_RE.match(value.strip())
     if not match:
         return None
