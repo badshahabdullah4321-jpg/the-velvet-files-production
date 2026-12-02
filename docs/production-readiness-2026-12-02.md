@@ -64,3 +64,11 @@ A separate provider evaluation was committed at `docs/free-hosted-video-generati
 - BigModel.io: general docs describe rate-limited zero-priced model calls at zero balance, but do not prove a specific suitable video model is free or production-capable.
 - No verified $0 provider currently meets the 6–8 hour final runtime target. No paid path is enabled or recommended.
 - Continue provider-neutral orchestration and exact free-entitlement/licensing research. Do not mark the video worker connected until a real validated MP4 and authenticated heartbeat are observed.
+
+
+## New $0 candidate identified — LoreMotion (not yet verified)
+
+- LoreMotion's own site currently claims ad-supported unlimited free generations on LTX-Video 2.5 / MiniMax H3, with 720p 3–8 second clips, no watermark, and commercial use. These are provider claims, not yet independently verified.
+- This is now the first manual generic-scene test candidate. It is not a production approval: no 1080p output, no 15–20 minute episode output, and privacy/retention/fair-use details still require review.
+- Do not upload confidential story/character material until privacy and retention are checked. Test with a generic non-confidential prompt first.
+- Evaluation details: `docs/free-hosted-video-generation-evaluation-2026-12-02.md`.
