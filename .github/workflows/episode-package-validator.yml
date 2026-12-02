@@ -8,7 +8,7 @@ on:
       - "tools/inspect_episode_media.py"
       - "tools/lint_subtitles.py"
       - "tools/build_ffmpeg_concat_manifest.py"
-      - "tools/validate_dialogue_voice.py"
+      - "tools/validate_dialogue_voice.py"\n      - "tools/validate_asset_rights_manifest.py"
       - "schemas/episode.schema.json"
       - "templates/episode-package/**"
       - "tests/test_*.py"
