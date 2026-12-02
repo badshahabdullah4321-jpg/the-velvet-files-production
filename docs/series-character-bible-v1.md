@@ -1,7 +1,7 @@
 # THE VELVET FILES — Character Bible
-## Version 1.0 | Status: PROPOSED DESIGN — NOT CANON-LOCKED
+## Version 1.0 | Status: USER-APPROVED AND LOCKED — WRITTEN DESIGN SPECIFICATIONS ONLY
 
-This document defines proposed, repeatable performance and visual directions for the seven named principal characters in the current three-season story draft. These are creative proposals, not verified primary-script canon. No voice actor, voice model, face reference, or generated likeness is approved by this document.
+This document defines the user-approved, locked written design specifications for the seven named principal characters in the current three-season story draft. The lock covers written appearance, wardrobe, body language, personality, voice direction and speech habits. It does not certify generated face references, expression sheets, recorded voice auditions, a selected actor/model, or the technical quality of any media asset.
 
 ## Cast count
 
@@ -155,18 +155,21 @@ The story outline implies additional roles but has not named or fully defined th
 
 A supporting character is promoted to the recurring registry when they have a name, more than one story appearance, a speaking role with plot consequence, or a reference image/voice asset. One-scene extras remain in the episode cast sheet.
 
-## Approval checklist before visual/voice lock
+## Locked design scope and remaining asset verification
 
-- [ ] Age and face shape approved
-- [ ] Front, profile and three-quarter reference views approved
-- [ ] Hairline, hair texture, eye colour and skin details recorded
-- [ ] Full-body silhouette and height relationship approved
-- [ ] Season-specific wardrobe variants recorded
-- [ ] Neutral, happy, angry, afraid and grief expression sheet approved
-- [ ] Neutral, whisper, urgent and emotional voice auditions compared
-- [ ] Accent, pitch, timbre, pace and speech habits approved
-- [ ] Voice provider/model licence and commercial rights verified
-- [ ] Face/voice reference asset provenance and SHA-256 recorded
-- [ ] Continuity test across at least three different scenes passed
+### Locked now
+- [x] Written age range, facial description and body build for all seven principals
+- [x] Written hairstyle, eye details and distinguishing continuity anchors
+- [x] Wardrobe direction and scene-continuity rules
+- [x] Body language, facial performance and speech habits
+- [x] Voice direction: accent target, pitch, timbre, pace and delivery
 
-**Lock status:** All seven profiles are PROPOSED. No final face reference or voice has been generated or approved.
+### Not generated or verified (intentionally remains pending)
+- [ ] Front, profile and three-quarter reference images
+- [ ] Expression sheets (neutral, happy, angry, afraid, grief)
+- [ ] Full-body reference and height-comparison sheet
+- [ ] Recorded voice auditions or final voice assets
+- [ ] Provider/model selection, commercial licence and consent evidence
+- [ ] Asset provenance, SHA-256 and multi-scene visual/audio continuity tests
+
+**Lock rule:** The written design specifications are locked as Character Bible v1.0. Any future change requires a documented, versioned change request; do not silently alter face, body, wardrobe, mannerisms or voice direction. Generated images and audio remain unapproved until separately reviewed. The character bible lock does not override any older primary screenplay/scene canon if a genuine contradiction is later found; such a conflict must be surfaced rather than silently rewriting the script.
