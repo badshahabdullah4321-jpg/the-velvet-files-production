@@ -107,3 +107,18 @@ A later independent GitHub Actions live probe found that the current deployed Wa
 - A GitLab FFmpeg synthetic render smoke test and unit tests passed in the prior pipeline, but no real episode media exists.
 
 This correction supersedes the earlier statement in this file that the deployed Watchdog heartbeat monitoring was active. Do not mark the Watchdog or any production component connected until the live checks and authenticated heartbeats pass.
+
+
+## Cloudflare integration update — 2026-12-02 (latest verified state)
+
+The Cloudflare account connector is now authenticated and the Watchdog Worker `velvet-watchdog` was configured directly through the Cloudflare API:
+
+- Existing KV namespace `velvet-watchdog-heartbeats` is bound as `WATCHDOG_KV` (namespace id is kept in account configuration; do not copy it into public documentation).
+- Existing secret binding `WATCHDOG_INGEST_TOKEN` was preserved. The Worker settings and secret-binding list both confirm it remains configured.
+- Cloudflare created a new 100% deployment after the binding update.
+- Public live check: `/health` returns `status=online`, `monitoring=ready-for-heartbeats`, storage configured and auth configured.
+- Public `/status` returns `monitoring=active`, but all seven production components remain `not_connected` because no authenticated component heartbeats have been sent yet. Do not mark GPU/video, scene generation, visual QA, audio QA, repair loop, final master QA, or review storage connected based on the Watchdog being online.
+- GitHub Actions Watchdog health-recovery run `46806270736` succeeded using the verified public health URL. Redeploy steps were correctly skipped because the service was already healthy; this is a health-check pass, not a restart test.
+- The workflow now has a built-in fallback for the public health URL and the known account ID. Actual automatic redeploy after a future outage still requires the repository Actions secret `CLOUDFLARE_API_TOKEN` with Workers Scripts write permission. Never put this token in chat. The health URL and account ID no longer need to be manually configured as secrets.
+
+This supersedes the earlier KV-missing / pending-configuration status above. The Cloudflare Watchdog itself is now ready; production component heartbeats and the API-token-backed automatic redeploy remain incomplete.
