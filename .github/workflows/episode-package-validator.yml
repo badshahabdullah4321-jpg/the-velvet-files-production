@@ -13,6 +13,7 @@ on:
       - "tools/qc_director.py"
       - "tools/run_clip_qc.py"
       - "detectors/**"
+      - "detectors/**"
       - "docs/ai-quality-control-director.md"
       - "schemas/episode.schema.json"
       - "schemas/asset-rights-manifest.schema.json"
