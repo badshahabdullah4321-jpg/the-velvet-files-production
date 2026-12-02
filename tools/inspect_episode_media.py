@@ -94,6 +94,21 @@ def inspect(path: Path, data: dict[str, Any]) -> dict[str, Any]:
         audio_codecs = sorted({s.get("codec_name", "unknown") for s in audio})
         if "aac" not in audio_codecs:
             warnings.append("Delivery target is AAC audio; found " + ", ".join(audio_codecs))
+        for index, stream in enumerate(audio, 1):
+            audio_duration_value = stream.get("duration")
+            if audio_duration_value is None:
+                warnings.append(f"Audio stream {index} duration is unavailable; audio/video alignment requires manual review")
+                continue
+            try:
+                audio_duration = float(audio_duration_value)
+            except (TypeError, ValueError):
+                errors.append(f"Audio stream {index} duration is invalid")
+                continue
+            if duration is not None and abs(audio_duration - duration) > 1.0:
+                errors.append(
+                    f"Audio stream {index} duration differs from video by more than 1 second "
+                    f"(audio {audio_duration:.2f}s, video {duration:.2f}s)"
+                )
 
     format_info = data.get("format") or {}
     format_name = format_info.get("format_name", "")
