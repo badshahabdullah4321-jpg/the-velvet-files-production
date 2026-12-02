@@ -1,0 +1,2 @@
+asset_id,episode_id,asset_type,asset_description,source_url_or_origin,creator_or_provider,exact_asset_version,license_name,license_url,commercial_use_allowed,attribution_required,attribution_text,modification_allowed,redistribution_allowed,territory_restrictions,proof_file,sha256,status,reviewed_by,reviewed_at,notes
+"","","","","","","","","","UNKNOWN","UNKNOWN","","UNKNOWN","UNKNOWN","","","","","PENDING","","","Release-blocking: no asset may be used until all rights fields are evidenced and SHA-256 is recorded"
