@@ -13,6 +13,9 @@ on:
       - "tools/validate_platform_compliance.py"
       - "tools/qc_director.py"
       - "tools/run_clip_qc.py"
+      - "tools/generate_moss_nano_voice_auditions.py"
+      - "tools/qc_moss_nano_voice_auditions.py"
+      - ".github/workflows/moss-nano-voice-auditions.yml"
       - "tools/validate_platform_compliance.py"
       - "docs/platform-compliance-and-release-policy.md"
       - "templates/release-compliance.json"
@@ -62,4 +65,4 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Check Python syntax
-        run: python -m py_compile tools/validate_episode_package.py tools/create_episode_package.py tools/inspect_episode_media.py tools/lint_subtitles.py tools/build_ffmpeg_concat_manifest.py tools/validate_dialogue_voice.py tools/validate_asset_rights_manifest.py tools/qc_director.py tools/run_clip_qc.py tools/validate_platform_compliance.py detectors/face_reference_libreyolo.py detectors/voice_identity_speechbrain.py detectors/prop_scene_evidence.py
+        run: python -m py_compile tools/validate_episode_package.py tools/create_episode_package.py tools/inspect_episode_media.py tools/lint_subtitles.py tools/build_ffmpeg_concat_manifest.py tools/validate_dialogue_voice.py tools/validate_asset_rights_manifest.py tools/qc_director.py tools/run_clip_qc.py tools/validate_platform_compliance.py tools/generate_moss_nano_voice_auditions.py tools/qc_moss_nano_voice_auditions.py detectors/face_reference_libreyolo.py detectors/voice_identity_speechbrain.py detectors/prop_scene_evidence.py
