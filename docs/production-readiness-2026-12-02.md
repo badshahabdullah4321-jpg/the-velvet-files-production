@@ -28,7 +28,7 @@ It proves the deployed Watchdog can read its KV binding, authenticate heartbeat 
 
 ## Production blockers
 
-1. **Video worker:** a one-shot Colab notebook is now committed at `gpu-worker/Velvet_Files_Wan21_Free_GPU_Render.ipynb`. It checks CUDA, loads Wan 2.1 T2V-1.3B through Diffusers, renders a short 832×480 test MP4, validates it with ffprobe, and only then may send a real heartbeat. It is not yet executed; therefore the worker remains NOT_CONNECTED. Colab Free is temporary and GPU availability is not guaranteed. Do not use it as an always-on/distributed worker.
+1. **Video worker:** the user-reported Colab attempt crashed after exhausting system RAM. The notebook has now been updated with a pre-load system-RAM safety gate (10 GiB available), conservative model-loading flags, and a clear safe-stop instruction. This change is committed but has not yet been executed or proven to prevent all runtime OOMs. Wan 2.1 T2V-1.3B still has substantial RAM requirements; if the guard stops, do not repeatedly retry in the same exhausted runtime. The worker remains NOT_CONNECTED. Colab Free is temporary and GPU availability is not guaranteed. Do not use it as an always-on/distributed worker.
 2. **Generation engine:** the code path and official Apache-2.0 model selection are configured, but model load, actual render, VRAM/throughput, output quality, and end-to-end heartbeat have not yet been verified on the user's live GPU session. 1080p upscale and commercial production quality remain unapproved.
 3. **QA providers:** visual and audio evaluators are not configured. Missing or uncertain QA evidence remains a blocker.
 4. **Review storage:** Google Drive connection and read-back test are not verified.
@@ -36,7 +36,7 @@ It proves the deployed Watchdog can read its KV binding, authenticate heartbeat 
 
 ## Acceptance sequence
 
-1. Open and execute the committed Wan 2.1 Colab notebook on a real free GPU session; pass CUDA and model-load preflight.
+1. Open the updated notebook in a fresh Colab session; pass CUDA and the new system-RAM safety gate before attempting model loading.
 2. Generate the short test MP4 and verify it exists, is playable, and has the expected metadata.
 3. Confirm the authenticated Watchdog heartbeat arrives from that successful render; only then mark GPU worker connected.
 4. Verify visual quality, rights, watermark status, speed, and resource use before scaling; test 1080p finishing separately.
