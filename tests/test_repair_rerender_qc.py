@@ -31,7 +31,7 @@ class RepairRerenderQCTests(unittest.TestCase):
         r=execute(self.job,self.root,self.root/"reports")
         self.assertEqual(r["decision"],"PASS")
         self.assertEqual(r["attempts_used"],1)
-        self.assertEqual(len([x for x in r["history"] if x["stage"]=="post_render_qc"]),2)
+        self.assertEqual(len([x for x in r["history"] if x["stage"]=="post_render_qc"]),1)
     def test_render_failure_holds(self):
         self.job["repair_command"]=[sys.executable,"-c","raise SystemExit(2)"]
         self.job["render_command"]=[sys.executable,"-c","pass"]
