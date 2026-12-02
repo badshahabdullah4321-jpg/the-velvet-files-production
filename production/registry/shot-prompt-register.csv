@@ -1,0 +1,2 @@
+shot_id,episode_id,scene_id,shot_order,script_version,style_block_version,character_reference_versions,prop_reference_versions,location_reference_versions,lighting_reference_version,camera_plan,prompt_text,negative_prompt,model_provider,model_name,model_version,seed,settings_json,prompt_sha256,output_asset_id,technical_qc,canon_qc,artistic_review,owner_approval,notes
+S01E01-S01-SH01,S01E01,S01,1,,,,,,,,,,,,,,,,,PENDING,PENDING,PENDING,PENDING,"Template row only; populate from approved canonical shot list"
