@@ -1,11 +1,7 @@
-name: MOSS-TTS-Nano CPU voice audition smoke test
+name: MOSS-TTS-Nano CPU voice-reference auditions
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "tools/generate_moss_nano_voice_auditions.py"
-      - ".github/workflows/moss-nano-voice-auditions.yml"
 
 permissions:
   contents: read
@@ -17,27 +13,43 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout production repository
         uses: actions/checkout@v4
+
+      - name: Verify approved voice references exist before downloading model
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          manifest = Path("production/voice-auditions/moss-reference-inputs.csv")
+          if not manifest.is_file():
+              raise SystemExit("BLOCKED: no approved reference manifest; no model download started.")
+          with manifest.open(newline="", encoding="utf-8") as f:
+              rows = list(csv.DictReader(f))
+          if len(rows) != 14:
+              raise SystemExit(f"BLOCKED: expected 14 approved references, found {len(rows)}.")
+          missing = [r.get("reference_audio_path", "") for r in rows if not r.get("reference_audio_path") or not Path(r["reference_audio_path"]).is_file()]
+          if missing:
+              raise SystemExit("BLOCKED: missing reference audio files: " + ", ".join(missing))
+          print("Preflight passed: 14 reference audio files present.")
+          PY
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
-      - name: Install lightweight ONNX CPU dependencies
+      - name: Install ONNX CPU dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "numpy>=1.24" "onnxruntime>=1.20.0" "sentencepiece>=0.1.99" soundfile huggingface_hub safetensors
+          python -m pip install "onnxruntime>=1.20.0" "numpy>=1.24" sentencepiece soundfile safetensors huggingface_hub
 
       - name: Fetch official MOSS-TTS-Nano source
-        run: |
-          git clone --depth 1 https://github.com/OpenMOSS/MOSS-TTS-Nano.git vendor/MOSS-TTS-Nano
+        run: git clone --depth 1 https://github.com/OpenMOSS/MOSS-TTS-Nano.git vendor/MOSS-TTS-Nano
 
-      - name: Generate four built-in English preset auditions on CPU
+      - name: Generate voice-reference auditions on CPU
         run: python tools/generate_moss_nano_voice_auditions.py
 
       - name: Run technical WAV quality checks
@@ -46,7 +58,7 @@ jobs:
       - name: Upload audition WAVs and manifest
         uses: actions/upload-artifact@v4
         with:
-          name: moss-tts-nano-english-voice-comparison
+          name: moss-tts-nano-voice-reference-auditions
           path: artifacts/voice-auditions-moss-nano/
           if-no-files-found: error
           retention-days: 30
