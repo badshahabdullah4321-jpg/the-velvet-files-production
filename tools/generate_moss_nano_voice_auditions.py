@@ -8,7 +8,7 @@ file, not text-prompted custom voice design. This script therefore requires
 from pathlib import Path
 import csv, json, subprocess, sys, wave
 
-ROOT = Path(".")
+ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "vendor/MOSS-TTS-Nano"
 MANIFEST = ROOT / "production/voice-auditions/moss-reference-inputs.csv"
 OUT = ROOT / "artifacts/voice-auditions-moss-nano"
@@ -37,7 +37,7 @@ def main():
         ref = (ROOT / row["reference_audio_path"].strip()).resolve()
         target = OUT / f"{cid.lower()}_moss_reference_audition.wav"
         command = [
-            sys.executable, str(UPSTREAM / "infer_onnx.py"),
+            sys.executable, str((UPSTREAM / "infer_onnx.py").resolve()),
             "--prompt-audio-path", str(ref),
             "--text", row["dialogue_text"].strip(),
             "--output-audio-path", str(target.resolve()),
