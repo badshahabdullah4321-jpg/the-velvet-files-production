@@ -1,5 +1,11 @@
 {
   "name": "velvet-watchdog",
   "main": "src/index.js",
-  "compatibility_date": "2026-12-01"
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "WATCHDOG_KV",
+      "id": "aa138bc43a3b4f6e832a9359eff79498"
+    }
+  ]
 }
