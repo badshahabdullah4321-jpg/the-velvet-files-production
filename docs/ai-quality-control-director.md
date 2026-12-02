@@ -37,3 +37,11 @@ Only use original/consented voice assets and approved character references. Rest
 
 ## Honest deployment status
 The gate engine can decide from supplied evidence and prevent forwarding when evidence is missing or failed. The actual multimodal detectors, repair worker, persistent queue/worker runner and production media integration are not yet deployed. No clip has been tested end-to-end.
+
+
+## Adapter execution and end-to-end harness (v1.1)
+- `tools/run_clip_qc.py` invokes detector adapters using argv arrays (never shell strings), passes the clip, approved reference IDs and expected scene/speaker/prop metadata as JSON, validates their JSON evidence, then calls the QC gate.
+- Adapter commands are configured per check in the clip job JSON. A missing command, timeout, non-zero exit, invalid JSON or PASS without evidence_id becomes NOT_RUN/HOLD, never PASS.
+- Optional queue output writes PASS jobs to `next-stage.jsonl`, repair candidates to `repair.jsonl`, and unresolved jobs to `human-hold.jsonl`. These are local queue files, not a deployed distributed worker or automatic media-repair service.
+- `tests/test_run_clip_qc_e2e.py` uses synthetic fixture adapters to test the full orchestration and routing. This validates software plumbing only; it is not an accuracy test of face, voice, expression, lip-sync or prop models.
+- A real technical-media adapter (ffprobe wrapper) and licensed multimodal model adapters must be separately configured. Until then, production jobs remain HOLD.
