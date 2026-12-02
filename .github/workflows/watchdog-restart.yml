@@ -36,14 +36,14 @@ jobs:
           if [ "$curl_rc" -eq 0 ] && [ "$code" = "200" ] && grep -q '"status":[[:space:]]*"online"' health.json && grep -q '"monitoring":[[:space:]]*"ready-for-heartbeats"' health.json; then
             echo "healthy=true" >> "$GITHUB_OUTPUT"
             echo "Watchdog and heartbeat monitoring are ready."
-          if [ "$FORCE_RECOVERY" = "true" ]; then
-            echo "healthy=false" >> "$GITHUB_OUTPUT"
-            echo "Controlled recovery test requested."
-          fi
           else
             echo "healthy=false" >> "$GITHUB_OUTPUT"
             echo "Watchdog or heartbeat monitoring is unhealthy; requesting authenticated recovery."
             cat health.json || true
+          fi
+          if [ "$FORCE_RECOVERY" = "true" ]; then
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            echo "Controlled recovery test requested."
           fi
       - name: Request GitHub OIDC identity and trigger bounded recovery
         if: steps.health.outputs.healthy == 'false'
